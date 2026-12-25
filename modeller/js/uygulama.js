@@ -140,6 +140,7 @@ function basla() {
       kokNesne?.removeFromParent();
       kokNesne?.traverse(o => {
         o.geometry?.dispose();
+        if (o.isInstancedMesh) o.dispose();
         for (const m of [o.material].flat()) {
           if (!m) continue;
           const dokular = [...Object.values(m), ...Object.values(m.uniforms || {}).map(u => u?.value)];

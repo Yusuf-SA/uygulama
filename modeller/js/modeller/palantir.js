@@ -9,6 +9,7 @@ export function kur({ azHareket, ses }) {
   // Karartılmış cam küre: yansımayı standart malzeme verir, içini gölgelendirici doldurur
   const u = { doku: { value: purus(256, 6, 5) }, zaman: { value: 0 }, goz: { value: 0 }, bak: { value: new THREE.Vector2() } };
   const cam = new THREE.MeshStandardMaterial({ color: '#07080c', roughness: 0.05, metalness: 0, emissive: '#fff' });
+  cam.duman = u.doku.value; // malzemeyle birlikte bellekten silinsin
   cam.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = 'varying vec3 vN,vYer,vMerkez,vGoz;\n' + s.vertexShader.replace('#include <fog_vertex>', `
