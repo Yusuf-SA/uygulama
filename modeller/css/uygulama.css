@@ -29,6 +29,10 @@ header{transition:opacity .4s}
 .yakin header,.yakin #not{opacity:0}
 #ipucu{color:var(--soluk)}
 .etkin #ipucu,.dokunuldu #ipucu{opacity:0}
+#renkler{display:flex;gap:6px;pointer-events:auto}
+#renkler button{width:44px;min-height:44px;padding:0;background:none;display:grid;place-items:center;border-radius:50%}
+#renkler i{width:26px;height:26px;border-radius:50%;background:var(--r);box-shadow:0 0 0 2px rgb(0 0 0/.35)}
+#renkler [aria-pressed=true] i{box-shadow:0 0 0 3px rgb(0 0 0/.45),0 0 0 6px var(--ink)}
 #dugmeler{display:flex;gap:14px;align-items:center;pointer-events:auto}
 button{font:700 18px/1 "Alegreya Sans",system-ui,sans-serif;border:0;cursor:pointer;color:var(--ink);min-height:52px;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
@@ -45,6 +49,6 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @media(max-height:520px) and (orientation:landscape){
   header{text-align:left;right:62%}h1{font-size:36px}
   footer{left:62%;justify-items:end}footer p{text-align:right}#not{font-size:17px}
-  #dugmeler{gap:10px}#eylem{min-width:0;padding:0 16px}
+  footer{gap:10px}#dugmeler{gap:10px}#eylem{min-width:0;padding:0 16px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

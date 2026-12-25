@@ -43,7 +43,7 @@ function basla() {
     const alanBoy = Math.max(alt - ust, boy * 0.35), alanEn = yatay ? en * 0.42 : en;
     const cap = Math.min(alanBoy * 0.98, alanEn * 0.94);
     const yari = Math.tan(THREE.MathUtils.degToRad(kamera.fov / 2));
-    kamera.userData.uzak = model.yaricap / Math.sin(Math.atan(yari * cap / boy));
+    kamera.userData.kat = 1 / Math.sin(Math.atan(yari * cap / boy));
     kamera.setViewOffset(en, boy, yatay ? en * 0.06 : 0, boy / 2 - (ust + alt) / 2, en, boy);
   }
 
@@ -61,6 +61,29 @@ function basla() {
     ciz = true;
   }
 
+  function renkleriKur() {
+    const r = model.renkler;
+    $('renkler').hidden = !r;
+    if (!r) return;
+    $('renkler').setAttribute('aria-label', r.ad);
+    $('renkler').replaceChildren(...r.liste.map(({ ad, renk }, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.title = ad;
+      b.setAttribute('aria-label', ad);
+      b.setAttribute('aria-pressed', i === r.secili);
+      b.style.setProperty('--r', renk);
+      b.append(document.createElement('i'));
+      b.onclick = () => {
+        r.sec(i);
+        [...$('renkler').children].forEach((d, j) => d.setAttribute('aria-pressed', j === i));
+        kok.style.setProperty('--zemin2', model.zemin2);
+        if (!acik) eylemVer(true); // rengi görmek için kılıç açılır
+        ciz = true;
+      };
+      return b;
+    }));
+  }
+
   async function goster(id) {
     const kayit = MODELLER.find(m => m.id === id) || MODELLER[0], benim = ++sira;
     $('ad').textContent = kayit.ad;
@@ -71,7 +94,7 @@ function basla() {
       if (b.dataset.id === kayit.id) b.scrollIntoView({ inline: 'center', block: 'nearest' });
     }
     $('durum').textContent = 'Model yükleniyor…';
-    $('eylem').hidden = true;
+    $('eylem').hidden = $('renkler').hidden = true;
     kaldir();
     try {
       const { kur } = await kayit.yukle();
@@ -89,6 +112,7 @@ function basla() {
     el.durusVer(model.durus);
     $('durum').textContent = '';
     if (model.eylem) { $('eylem').hidden = false; $('not').textContent = model.eylem.not; eylemVer(false); }
+    renkleriKur();
     kadraj();
   }
 
@@ -101,7 +125,8 @@ function basla() {
         o.geometry?.dispose();
         for (const m of [o.material].flat()) {
           if (!m) continue;
-          for (const d of Object.values(m)) if (d?.isTexture) d.dispose();
+          const dokular = [...Object.values(m), ...Object.values(m.uniforms || {}).map(u => u?.value)];
+          for (const d of dokular) if (d?.isTexture) d.dispose();
           m.dispose();
         }
       });
@@ -142,7 +167,7 @@ function basla() {
     ciz = false;
     kok.classList.toggle('yakin', el.yakin > 1.2); // yazılar modelin önünden çekilsin
     pivot.quaternion.copy(el.donus);
-    kamera.position.z = (kamera.userData.uzak || 6) / el.yakin;
+    kamera.position.z = (model ? model.yaricap * kamera.userData.kat : 6) / el.yakin;
     renderer.render(sahne, kamera);
   });
 }

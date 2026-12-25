@@ -11,4 +11,4 @@ Telefonda parmakla döndürülen 3D modeller. Derleme adımı yok, düz HTML/CSS
 
 - three.js 0.184.0, MIT (`js/vendor/three-LICENSE.txt`).
 - Yüzükteki harflerin çizimi: Tengwar Annatar Italic, © 2004-2005 Johan Winge. Ticari olmayan kullanım için ücretsiz.
-- Tek Yüzük, J. R. R. Tolkien'in eseridir. Bu bir hayran çalışmasıdır.
+- Tek Yüzük, ışın kılıcı, altın Snitch ve Mjölnir hak sahiplerinin eserleridir. Modeller kodla sıfırdan çizildi; bu bir hayran çalışmasıdır.

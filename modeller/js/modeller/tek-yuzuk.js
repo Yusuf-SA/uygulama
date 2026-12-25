@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { kivilcimlar } from '../parca.js';
 import { KUTU, YOL } from './yuzuk-yazisi.js';
 
 // Ölçüler: halkanın orta yarıçapı 1 birim
@@ -73,34 +74,6 @@ function yaziDokusu(renderer) {
   return d;
 }
 
-function kivilcimlar(sayi = 70) {
-  const yer = new Float32Array(sayi * 3).map(() => Math.random());
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(yer, 3));
-  const m = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { zaman: { value: 0 }, guc: { value: 0 }, olcek: { value: 1 } },
-    vertexShader: `uniform float zaman,olcek;varying float omur;
-      void main(){
-        float h=.05+.09*position.z, t=fract(position.y+zaman*h);
-        vec3 p=vec3((position.x-.5)*3.6+sin(zaman*.7+position.z*40.)*.14, t*5.-2.5, (position.z-.5)*2.6);
-        omur=sin(t*3.1416)*(.6+.4*sin(zaman*6.+position.x*90.));
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
-        gl_PointSize=olcek*(.018+.03*fract(position.x*7.3))/gl_Position.w;
-      }`,
-    fragmentShader: `uniform float guc;varying float omur;
-      void main(){
-        float d=length(gl_PointCoord-.5)*2., a=pow(max(1.-d,0.),2.)*omur*guc;
-        gl_FragColor=vec4(1.,.5,.14,a);
-      }`,
-  });
-  const p = new THREE.Points(g, m);
-  p.frustumCulled = false;
-  p.visible = false;
-  p.onBeforeRender = r => { m.uniforms.olcek.value = r.domElement.height * 2; };
-  return p;
-}
-
 export function kur({ renderer, azHareket }) {
   const u = { isi: { value: 0 }, cephe: { value: 0 }, zaman: { value: 0 } };
   const altin = new THREE.Color('#ffc65c'), kor = new THREE.Color('#d9772b');
@@ -146,18 +119,17 @@ export function kur({ renderer, azHareket }) {
         const i = u.isi.value;
         m.color.lerpColors(altin, kor, i);
         m.envMapIntensity = 1.15 - 0.9 * i;
-        sahne.visible = !azHareket && i > 0.01;
-        sahne.material.uniforms.guc.value = i;
       },
     },
     guncelle(sn, gecen) {
       if (azHareket) return false;
-      u.zaman.value = sahne.material.uniforms.zaman.value = gecen;
+      u.zaman.value = gecen;
       const once = u.isi.value;
       u.isi.value = THREE.MathUtils.damp(once, +acik, acik ? 2.6 : 1.7, sn);
       if (!acik && u.isi.value < 0.004) u.isi.value = 0;
       if (acik) u.cephe.value = Math.min(1, u.cephe.value + sn / 3.2);
       this.eylem.uygula();
+      sahne.ayarla(gecen, u.isi.value);
       return acik || once > 0;
     },
   };
