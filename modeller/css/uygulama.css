@@ -16,7 +16,7 @@ body{background:#1c2a20;color:var(--ink);font:17px/1.45 "Alegreya Sans",system-u
 #sahne:focus-visible{box-shadow:inset 0 0 0 3px var(--vurgu)}
 
 header{position:fixed;inset:calc(var(--ust) + clamp(18px,4vh,44px)) 52px auto;pointer-events:none;text-align:center}
-h1{margin:0;font:400 clamp(36px,10.4vw,60px)/1.05 Almendra,Georgia,serif;text-wrap:balance}
+h1,h2{margin:0;font:400 clamp(36px,10.4vw,60px)/1.05 Almendra,Georgia,serif;text-wrap:balance}
 #kaynak{margin:4px 0 0;color:var(--soluk);font-size:18px}
 #ses{position:fixed;top:calc(var(--ust) + 14px);right:max(12px,env(safe-area-inset-right,0px));width:44px;min-height:44px}
 #durum{position:fixed;inset:46% var(--yan) auto;text-align:center;margin:0}
@@ -41,14 +41,39 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #eylem:active,.yuvarlak:active{transform:scale(.96)}
 .yuvarlak{width:52px;border-radius:50%;background:rgb(0 0 0/.32);display:grid;place-items:center}
 .yuvarlak svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#liste{display:flex;gap:4px;max-width:100%;overflow-x:auto;scrollbar-width:none;pointer-events:auto}
-#liste button{flex:none;min-height:44px;padding:0 14px;background:none;font-weight:500;color:var(--soluk);border-bottom:2px solid transparent}
-#liste button[aria-current]{color:var(--ink);border-color:var(--vurgu)}
+#geri{position:fixed;top:calc(var(--ust) + 14px);left:max(12px,env(safe-area-inset-left,0px));width:44px;min-height:44px;z-index:1}
+#ses{z-index:1}
+/* Oyunda bilgi yazıları hep görünür, döndürme düğmeleri yoktur */
+.oyunda #ipucu{opacity:1}.oyunda.etkin #ipucu{opacity:0}
+.oyunda #not{font-size:26px;font-variant-numeric:tabular-nums}
+.oyunda #ipucu{color:var(--ink);font-size:18px;max-width:30ch;text-wrap:balance}
+.oyunda #don,.oyunda #basa{display:none}
+.oyunda #sahne{cursor:crosshair}
+
+/* Ana ekran */
+#ev{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#17231a;
+  padding:calc(var(--ust) + clamp(22px,5vh,48px)) var(--yan) calc(var(--alt) + 28px)}
+#ev h1{max-width:1080px;margin:0 auto 20px}
+#kartlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:12px;max-width:1080px;margin:auto}
+#kartlar a{position:relative;display:block;aspect-ratio:9/10;border-radius:18px;overflow:hidden;color:var(--ink);text-decoration:none;background:#0d1510}
+#kartlar img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+#kartlar a:hover img{transform:scale(1.05)}
+#kartlar a:active{transform:scale(.98)}
+#kartlar a:focus-visible{outline:3px solid var(--vurgu);outline-offset:3px}
+#kartlar span{position:absolute;inset:auto 0 0;padding:34px 14px 12px;display:grid;background:linear-gradient(transparent,rgb(0 0 0/.72))}
+#kartlar b{font:400 21px/1.15 Almendra,Georgia,serif}
+#kartlar small{font-size:15px;color:var(--soluk)}
+#kartlar .oyun{grid-column:1/-1;aspect-ratio:9/5}
+#kartlar .oyun b{font-size:30px}
+@media(min-width:700px){#kartlar{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}#kartlar .oyun{grid-column:span 2;aspect-ratio:auto}}
+#goruntu{visibility:hidden}
+.modelde #goruntu{visibility:visible}
+.modelde #ev{display:none}
 [hidden]{display:none!important}
 
 /* Yatay tutulan telefon: başlık solda, düğmeler sağda, model ortada */
 @media(max-height:520px) and (orientation:landscape){
-  header{text-align:left;left:var(--yan);right:62%}h1{font-size:36px}
+  header{text-align:left;left:68px;right:62%}h2{font-size:36px}
   footer{left:62%;justify-items:end}footer p{text-align:right}#not{font-size:17px}
   footer{gap:10px}#dugmeler{gap:10px}#eylem{min-width:0;padding:0 16px}
 }

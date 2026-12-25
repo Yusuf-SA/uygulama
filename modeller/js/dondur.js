@@ -13,11 +13,13 @@ export class Dondurucu {
     this.kendi = true;
     this.bekle = 0;
     this.donuyorEve = false;
+    this.kilitli = false; // oyunlarda döndürme kapalı
     this.parmak = new Map();
     const p = this.parmak;
 
     const basla = () => { this.donuyorEve = false; this.bekle = 2.5; ilkDokunus(); };
     tuval.addEventListener('pointerdown', e => {
+      if (this.kilitli) return;
       tuval.setPointerCapture(e.pointerId);
       p.set(e.pointerId, { x: e.clientX, y: e.clientY });
       this.hizX = this.hizY = 0;
@@ -58,7 +60,9 @@ export class Dondurucu {
     tuval.addEventListener('pointerup', birak);
     tuval.addEventListener('pointercancel', birak);
     tuval.addEventListener('wheel', e => {
-      e.preventDefault(); basla();
+      e.preventDefault();
+      if (this.kilitli) return;
+      basla();
       this.yaklas(Math.exp(-e.deltaY * 0.0015));
     }, { passive: false });
     tuval.addEventListener('keydown', e => {
@@ -67,7 +71,7 @@ export class Dondurucu {
         ArrowUp: () => this.cevir(-a, 0), ArrowDown: () => this.cevir(a, 0),
         '+': () => this.yaklas(1.15), '=': () => this.yaklas(1.15), '-': () => this.yaklas(1 / 1.15),
       }[e.key];
-      if (is) { e.preventDefault(); basla(); is(); }
+      if (is && !this.kilitli) { e.preventDefault(); basla(); is(); }
     });
   }
 
@@ -101,7 +105,7 @@ export class Dondurucu {
       if (this.donus.angleTo(this.ev) < 0.004) this.donuyorEve = false;
       return true;
     }
-    if (this.parmak.size) return degisti;
+    if (this.parmak.size || this.kilitli) return degisti;
     if (Math.abs(this.hizX) + Math.abs(this.hizY) > 0.02) {
       this.cevir(this.hizX * sn, this.hizY * sn);
       const s = Math.exp(-2.6 * sn);

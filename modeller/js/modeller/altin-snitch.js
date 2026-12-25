@@ -36,7 +36,7 @@ function isleme() {
   return { renk, kabart };
 }
 
-function kanat(yon, malzeme) {
+function kanatYap(yon, malzeme) {
   const sat = BOYUNA + 1, sut = ENINE + 1, sayi = TUY * sat * sut, yuz = [];
   const g = new THREE.BufferGeometry(), yer = new Float32Array(sayi * 3), renk = new Float32Array(sayi * 3);
   for (let k = 0; k < TUY; k++) for (let i = 0; i < sat; i++) for (let j = 0; j < sut; j++) {
@@ -83,9 +83,9 @@ function kanat(yon, malzeme) {
   return ag;
 }
 
-export function kur({ azHareket, ses }) {
-  const nesne = new THREE.Group(), ic = new THREE.Group();
-  nesne.add(ic);
+// Top ve kanatlar; kanat(açıklık 0-1, çırpma) her karede çağrılır
+export function snitchYap() {
+  const ic = new THREE.Group();
   const { renk, kabart } = isleme();
   const altin = new THREE.MeshStandardMaterial({ color: '#ffc558', metalness: 1, roughness: 0.17, map: renk, bumpMap: kabart, bumpScale: 2.2 });
   const duz = new THREE.MeshStandardMaterial({ color: '#f0b040', metalness: 1, roughness: 0.2 });
@@ -96,8 +96,14 @@ export function kur({ azHareket, ses }) {
     yuva.rotation.z = -yon * Math.PI / 2;
     ic.add(yuva);
   }
-  const kanatlar = [kanat(1, tuy), kanat(-1, tuy)];
+  const kanatlar = [kanatYap(1, tuy), kanatYap(-1, tuy)];
   ic.add(...kanatlar);
+  return { ic, kanat: (p, cirp) => { for (const k of kanatlar) k.bicim(p, cirp); } };
+}
+
+export function kur({ azHareket, ses }) {
+  const nesne = new THREE.Group(), { ic, kanat } = snitchYap();
+  nesne.add(ic);
   const sahne = kivilcimlar({ sayi: 60, renk: '#ffe08a', genis: 7, boy: 8, tane: 1.5 });
 
   let acik = false, p = 0, viz = null;
@@ -130,7 +136,7 @@ export function kur({ azHareket, ses }) {
   };
   function uygula(z) {
     const cirp = azHareket ? 0.1 : p * (0.12 + 0.62 * Math.sin(z * 34));
-    for (const k of kanatlar) k.bicim(p, cirp);
+    kanat(p, cirp);
     // Yerinde duramaz: küçük, düzensiz süzülmeler
     const g = azHareket ? 0 : p;
     ic.position.set(0.16 * Math.sin(z * 1.7) + 0.07 * Math.sin(z * 4.3), 0.2 * Math.sin(z * 2.3) - 0.03 * Math.sin(z * 34), 0.15 * Math.sin(z * 1.1)).multiplyScalar(g);
