@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Uçak Birleştir</title>
+<meta name="claude:search" content="Uçak birleştirme oyunu: a mobile merge game, in Turkish, set on an airfield seen from above. The player drags two identical planes together to make the next one, from a Cessna 172 up to the An-225 Mriya, while parked planes earn money for new planes and upgrades. Drawn aircraft on concrete stands, green grass and a runway. Also known as a merge plane, idle or tycoon game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3f7a3c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="oyun">
+  <h1 class="gizli">Uçak Birleştir</h1>
+
+  <header>
+    <div class="para">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d99a00"/><circle cx="12" cy="11" r="10" fill="#ffc915"/><path d="M12 4.500l1.600 5 5.400 3v1.600l-5.400-1.500-.4 3 1.600 1.200v1.100L12 17.200l-2.800.7v-1.100l1.600-1.200-.4-3L5 14.100v-1.600l5.400-3z" fill="#8a5b00"/></svg>
+      <div><strong id="para">0</strong><span id="gelir">saniyede 0</span></div>
+    </div>
+    <button id="btnKoleksiyon" class="kare" aria-label="Uçaklar ve mağaza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.800 7L22 14v2.200l-8.200-2.300-.6 4.600 2.300 1.700V22L12 21l-3.500 1v-1.800l2.300-1.700-.6-4.600L2 16.200V14l8.200-5z" fill="currentColor"/></svg></button>
+    <button id="btnSes" class="kare" aria-label="Ses" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path class="dalga" d="M15 8.500q3 3.500 0 7M17.800 6q5 6 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="kapali" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </header>
+
+  <button id="pist" aria-label="Pist. Kalkan uçağa dokun, bonus kazan">
+    <span class="esik"></span><span class="orta"></span><span class="numara">09</span><span class="esik son"></span>
+    <span id="kalkis"></span>
+  </button>
+
+  <div id="alan"><div id="tahta" role="group" aria-label="Park yerleri"></div></div>
+
+  <footer>
+    <div id="durum">
+      <div class="teslim"><span id="teslimYazi">Yeni uçak geliyor</span><i><b id="teslimBar"></b></i></div>
+      <div id="hedef"></div>
+    </div>
+    <div class="dugmeler">
+      <button id="btnAl"><span id="alResim"></span><span class="yazi"><b id="alAd"></b><span id="alFiyat"></span></span></button>
+      <button id="btnGelistir"><span class="yazi"><b>Geliştir</b><span id="gelistirNot">3 yükseltme</span></span></button>
+    </div>
+    <div id="satAlani" aria-hidden="true"><b>Satmak için buraya bırak</b><span id="satFiyat"></span></div>
+  </footer>
+  <div id="ustKat" aria-hidden="true"></div>
+</main>
+
+<dialog id="panel" aria-labelledby="panelBaslik">
+  <div class="panelUst"><h2 id="panelBaslik"></h2><button id="panelKapat" class="kare" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+  <div id="panelIcerik"></div>
+</dialog>
+<dialog id="kart" aria-labelledby="kartBaslik"><div id="kartIcerik"></div></dialog>
+<p id="duyuru" class="gizli" aria-live="polite"></p>
+
+<script src="mantik.js"></script>
+<script src="ucaklar.js"></script>
+<script src="oyun.js"></script>
+</body>
+</html>
