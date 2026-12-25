@@ -84,7 +84,7 @@ function kanatYap(yon, malzeme) {
 }
 
 // Top ve kanatlar; kanat(açıklık 0-1, çırpma) her karede çağrılır
-export function snitchYap() {
+function snitchYap() {
   const ic = new THREE.Group();
   const { renk, kabart } = isleme();
   const altin = new THREE.MeshStandardMaterial({ color: '#ffc558', metalness: 1, roughness: 0.17, map: renk, bumpMap: kabart, bumpScale: 2.2 });

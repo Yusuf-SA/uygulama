@@ -30,7 +30,7 @@ function basla() {
   sahne.add(pivot);
   const el = new Dondurucu(tuval, () => kok.classList.add('dokunuldu'));
 
-  let model = null, acik = false, sira = 0, ciz = true, boyut = { x: 1, y: 1 };
+  let model = null, acik = false, sira = 0, ciz = true;
 
   function kadraj() {
     const en = innerWidth, boy = innerHeight;
@@ -47,14 +47,7 @@ function basla() {
     const cap = Math.min(alanBoy * 0.98, alanEn * 0.94);
     const yari = Math.tan(THREE.MathUtils.degToRad(kamera.fov / 2));
     kamera.userData.kat = 1 / Math.sin(Math.atan(yari * cap / boy));
-    boyut = { x: kamera.aspect, y: (alt - ust) / boy };
     kamera.setViewOffset(en, boy, yatay ? en * 0.06 : 0, boy / 2 - (ust + alt) / 2, en, boy);
-  }
-
-  // Oyun alanı: başlık ile düğmeler arasında z = 0'daki yarı genişlik ve yarı yükseklik
-  function alan() {
-    const h = kamera.position.z * Math.tan(THREE.MathUtils.degToRad(kamera.fov / 2));
-    return { x: h * boyut.x, y: h * boyut.y };
   }
 
   function donDugmesi() {
@@ -98,7 +91,7 @@ function basla() {
 
   async function goster(kayit) {
     const benim = ++sira;
-    tuval.setAttribute('aria-label', kayit.ad + (kayit.oyun ? '' : ', döndürülebilir üç boyutlu model'));
+    tuval.setAttribute('aria-label', kayit.ad + ', döndürülebilir üç boyutlu model');
     $('eylem').hidden = $('renkler').hidden = true;
     kaldir();
     renderer.setAnimationLoop(kare);
@@ -106,10 +99,8 @@ function basla() {
       const { kur } = await kayit.yukle();
       if (benim !== sira) return;
       model = kur({
-        renderer, azHareket, ses, alan,
+        renderer, azHareket, ses,
         eylemKapat: () => benim === sira && acik && eylemVer(false),
-        ipucu: y => { $('ipucu').textContent = y; },
-        bilgi: y => { $('not').textContent = y; },
       });
     } catch (hata) {
       console.error(hata);
@@ -121,11 +112,7 @@ function basla() {
     kok.style.setProperty('--zemin', model.zemin);
     kok.style.setProperty('--zemin2', model.zemin2 || model.zemin);
     el.durusVer(model.durus);
-    el.kilitli = !!model.dokun;
-    kok.classList.toggle('oyunda', el.kilitli);
     kok.classList.remove('dokunuldu');
-    $('not').setAttribute('aria-live', el.kilitli ? 'off' : 'polite'); // akan süre sesli okunmasın
-    if (!el.kilitli) $('ipucu').textContent = 'Parmağınla çevir, iki parmakla yakınlaş';
     $('durum').textContent = '';
     if (model.eylem) { $('eylem').hidden = false; $('not').textContent = model.eylem.not; eylemVer(false); }
     renkleriKur();
@@ -167,13 +154,6 @@ function basla() {
   el.kendi = !azHareket;
   donDugmesi();
 
-  tuval.addEventListener('pointerdown', e => {
-    if (!model?.dokun) return;
-    // Dokunulan noktanın sahnedeki yeri (z = 0 düzlemi) ve bir ekran pikselinin oradaki boyu
-    const n = new THREE.Vector3(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2, 0.5).unproject(kamera).sub(kamera.position);
-    n.multiplyScalar(-kamera.position.z / n.z).add(kamera.position);
-    model.dokun({ x: n.x, y: n.y, birim: 2 * kamera.position.z * Math.tan(THREE.MathUtils.degToRad(kamera.fov / 2)) / innerHeight });
-  });
   addEventListener('resize', kadraj);
   document.fonts?.ready.then(kadraj);
 

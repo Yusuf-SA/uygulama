@@ -43,32 +43,25 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .yuvarlak svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #geri{position:fixed;top:calc(var(--ust) + 14px);left:max(12px,env(safe-area-inset-left,0px));width:44px;min-height:44px;z-index:1}
 #ses{z-index:1}
-/* Oyunda bilgi yazıları hep görünür, döndürme düğmeleri yoktur */
-.oyunda #ipucu{opacity:1}.oyunda.etkin #ipucu{opacity:0}
-.oyunda #not{font-size:26px;font-variant-numeric:tabular-nums}
-.oyunda #ipucu{color:var(--ink);font-size:18px;max-width:30ch;text-wrap:balance}
-.oyunda #don,.oyunda #basa{display:none}
-.oyunda #sahne{cursor:crosshair}
-
 /* Ana ekran */
 #ev{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#17231a;
   padding:calc(var(--ust) + clamp(22px,5vh,48px)) var(--yan) calc(var(--alt) + 28px)}
-#ev h1{max-width:1080px;margin:0 auto 20px}
-#kartlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:12px;max-width:1080px;margin:auto}
-#kartlar a{position:relative;display:block;aspect-ratio:9/10;border-radius:18px;overflow:hidden;color:var(--ink);text-decoration:none;background:#0d1510}
-#kartlar img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
-#kartlar a:hover img{transform:scale(1.05)}
-#kartlar a:active{transform:scale(.98)}
-#kartlar a:focus-visible{outline:3px solid var(--vurgu);outline-offset:3px}
-#kartlar span{position:absolute;inset:auto 0 0;padding:34px 14px 12px;display:grid;background:linear-gradient(transparent,rgb(0 0 0/.72))}
-#kartlar b{font:400 21px/1.15 Almendra,Georgia,serif}
-#kartlar small{font-size:15px;color:var(--soluk)}
-#kartlar .oyun{grid-column:1/-1;aspect-ratio:9/5}
-#kartlar .oyun b{font-size:30px}
-@media(min-width:700px){#kartlar{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}#kartlar .oyun{grid-column:span 2;aspect-ratio:auto}}
+#ev h1,#dunyalar{max-width:1080px;margin:0 auto}
+#dunyalar section{margin-top:34px}
+#dunyalar section:first-child{margin-top:20px}
+#dunyalar h2{font-size:25px;color:var(--vurgu);margin:0 0 12px}
+.kartlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:12px}
+.kartlar a{position:relative;display:block;aspect-ratio:9/10;border-radius:18px;overflow:hidden;color:var(--ink);text-decoration:none;background:#0d1510}
+.kartlar .genis{grid-column:1/-1;aspect-ratio:9/5}
+.kartlar img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.kartlar a:hover img{transform:scale(1.05)}
+.kartlar a:active{transform:scale(.98)}
+.kartlar a:focus-visible{outline:3px solid var(--vurgu);outline-offset:3px}
+.kartlar span{position:absolute;inset:auto 0 0;padding:34px 14px 12px;font:400 21px/1.15 Almendra,Georgia,serif;background:linear-gradient(transparent,rgb(0 0 0/.72))}
+@media(min-width:700px){.kartlar{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}.kartlar .genis{grid-column:span 2}}
 #goruntu{visibility:hidden}
 .modelde #goruntu{visibility:visible}
-.modelde #ev{display:none}
+.modelde #ev{visibility:hidden} /* kaydırma yeri korunur */
 [hidden]{display:none!important}
 
 /* Yatay tutulan telefon: başlık solda, düğmeler sağda, model ortada */

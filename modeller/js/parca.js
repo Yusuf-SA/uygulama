@@ -115,3 +115,20 @@ export function boyHalesi({ bas, kalin, ic = 1, dis = 0.55, arkada = false }) {
   m.renderOrder = 2;
   return m;
 }
+
+// Tuvale çizilen doku: `ciz(c, en, boy)` 2B çizim yapar. `renk: false` pürüz ya da maske içindir.
+export function cizimDoku(en, boy, ciz, renk = true) {
+  const t = document.createElement('canvas'), d = new THREE.CanvasTexture(t);
+  t.width = en; t.height = boy;
+  ciz(t.getContext('2d'), en, boy);
+  if (renk) d.colorSpace = THREE.SRGBColorSpace;
+  d.anisotropy = 8;
+  return d;
+}
+
+// Kalem yazısı fontu; gelmezse tarayıcının el yazısıyla devam eder
+export const KALEM = '"Caveat Brush", "Comic Sans MS", cursive';
+export const kalemYukle = () => Promise.race([
+  document.fonts.load(`40px ${KALEM}`, 'ABCĞİŞğışöü').catch(() => {}),
+  new Promise(r => setTimeout(r, 2000)),
+]);
