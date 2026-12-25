@@ -24,7 +24,7 @@ globalThis.Ucaklar = (() => {
       yol, r,
       // Simetrik yüzey: sol açık, sağ gölgede
       cift: (p, a, b) => yol(nokta(p, -1), a, `stroke="${r(a)}" stroke-width="1.2" stroke-linejoin="round"`) + yol(nokta(p, 1), b, `stroke="${r(b)}" stroke-width="1.2" stroke-linejoin="round"`),
-      cizgi: (p, c, w = 1) => tek ? '' : [-1, 1].map(s => `<path d="M${p.map(([x, y]) => `${x * s} ${y}`).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`).join(''),
+      cizgi: (p, c, w = 1) => tek && w < 2 ? '' : [-1, 1].map(s => `<path d="M${p.map(([x, y]) => `${x * s} ${y}`).join('L')}" fill="none" stroke="${r(c)}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`).join(''),
       // Gövde: w yarı genişlik, y0 burun, y1 kuyruk
       govde: (w, y0, y1, burun, kuyruk, uc, a, b) => {
         const f = (k, x = 0) => `M${x} ${y0}C${k * w * .7} ${y0} ${k * w} ${y0 + burun * .45} ${k * w} ${y0 + burun}L${k * w} ${y1 - kuyruk}C${k * w} ${y1 - kuyruk * .5} ${k * uc} ${y1 - 3} ${k * uc} ${y1}L0 ${y1}Z`;
@@ -91,10 +91,19 @@ globalThis.Ucaklar = (() => {
       c.cizgi([[7.4, 12], [6.6, 32]], '#1f6fd1', 1.8) + c.cizgi([[5, 12], [4.4, 34]], '#ffc915', 1.8) + c.cizgi([[25, 42], [25, 59]], '#1f6fd1', 3)
   ];
 
-  const kutu = '-62 -64 124 128';
+  // Çizgi film havası için her uçağın çevresine koyu kontur
+  const kontur = f => `<g fill="#16304a" stroke="#16304a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">${f(cizer('#16304a')).replace(/ stroke(-width)?="[^"]*"/g, '')}</g>`;
+  const kutu = '-65 -67 130 134';
   // Sayfaya bir kez eklenir: #u1..#u11 renkli, #g1..#g11 siluet
   const semboller = () => '<svg width="0" height="0" style="position:absolute" aria-hidden="true">' + CIZ.map((f, n) => !f ? '' :
-    `<symbol id="u${n}" viewBox="${kutu}">${f(cizer(''))}</symbol><symbol id="g${n}" viewBox="${kutu}">${f(cizer('currentColor'))}</symbol>`).join('') + '</svg>';
-  const resim = (n, siluet) => `<svg viewBox="${kutu}" aria-hidden="true"><use href="#${siluet ? 'g' : 'u'}${n}" x="-62" y="-64" width="124" height="128"/></svg>`;
-  return { BILGI, OLCEK, semboller, resim };
+    `<symbol id="u${n}" viewBox="${kutu}">${kontur(f)}${f(cizer(''))}</symbol><symbol id="g${n}" viewBox="${kutu}">${f(cizer('currentColor'))}</symbol>`).join('') + '</svg>';
+  const resim = (n, siluet) => `<svg viewBox="${kutu}" aria-hidden="true"><use href="#${siluet ? 'g' : 'u'}${n}" x="-65" y="-67" width="130" height="134"/></svg>`;
+  // Paraşütle inen kutu: normal (1) ve altın (2)
+  const kutuResmi = tur => {
+    const [a, b, c, d] = tur === 2 ? ['#ffd84a', '#f0a800', '#fff3b8', '#c2272d'] : ['#d99a5b', '#b87436', '#efc08a', '#2378e0'];
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="10" y="10" width="80" height="80" rx="13" fill="${b}" stroke="#16304a" stroke-width="6"/><path d="M13 22q0-9 9-9h56q9 0 9 9v46q0 9-9 9H22q-9 0-9-9z" fill="${a}"/><path d="M20 20h60" stroke="${c}" stroke-width="5" stroke-linecap="round"/><path d="M13 34h74M13 56h74" stroke="${b}" stroke-width="3"/><path d="M42 13h16v74H42z" fill="${d}"/><path d="M42 13h5v74h-5z" fill="#fff" opacity=".35"/><circle cx="50" cy="47" r="17" fill="#fff" stroke="#16304a" stroke-width="4"/><path d="M50 35l3 9 9 5v3l-9-2.500-.8 5 3 2v2.500L50 57.500l-5.200 1.500v-2.500l3-2-.8-5-9 2.500v-3l9-5z" fill="${d}"/></svg>`;
+  };
+  // Seviye rozetlerinin rengi
+  const RENK = [0, '#3aa845', '#1f8fe0', '#0c9c95', '#7a52d1', '#e0457b', '#c93434', '#e0620d', '#6b7d1c', '#1c5fc4', '#4a5866', '#b8860b'];
+  return { RENK, kutuResmi, BILGI, OLCEK, semboller, resim };
 })();
