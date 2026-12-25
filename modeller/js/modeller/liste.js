@@ -10,10 +10,13 @@
 //   sahne      (isteğe bağlı) dönmeyen parçalar, ör. kıvılcımlar
 //   eylem      (isteğe bağlı) { ac, kapat, not, degistir(acik) } ana düğme
 //   renkler    (isteğe bağlı) { ad, liste: [{ ad, renk }], secili, sec(i) } renk seçici; sec zemin2'yi değiştirebilir
-//   guncelle   (isteğe bağlı) (sn, gecen) => hareket sürüyorsa true
+//   guncelle   (isteğe bağlı) (sn, gecen, hareket) => hareket sürüyorsa true; hareket: parmakla çevirme hızı
+//   sesVer     (isteğe bağlı) (acik) => kullanıcı eylem düğmesine basınca; sesler ortam.ses ile çalınır (js/ses.js)
 export const MODELLER = [
   { id: 'tek-yuzuk', ad: 'Tek Yüzük', kaynak: 'Yüzüklerin Efendisi', yukle: () => import('./tek-yuzuk.js') },
   { id: 'isin-kilici', ad: 'Işın Kılıcı', kaynak: 'Yıldız Savaşları', yukle: () => import('./isin-kilici.js') },
   { id: 'altin-snitch', ad: 'Altın Snitch', kaynak: 'Harry Potter', yukle: () => import('./altin-snitch.js') },
   { id: 'thor-cekici', ad: 'Thor’un Çekici', kaynak: 'Mjölnir', yukle: () => import('./thor-cekici.js') },
+  { id: 'ark-reaktoru', ad: 'Ark Reaktörü', kaynak: 'Demir Adam', yukle: () => import('./ark-reaktoru.js') },
+  { id: 'sting', ad: 'Sting', kaynak: 'Yüzüklerin Efendisi', yukle: () => import('./sting.js') },
 ];

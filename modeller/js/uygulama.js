@@ -2,12 +2,15 @@ import * as THREE from 'three';
 import { MODELLER } from './modeller/liste.js';
 import { studyoKur } from './isik.js';
 import { Dondurucu } from './dondur.js';
+import { ses } from './ses.js';
 
 const $ = id => document.getElementById(id);
 const kok = document.documentElement, tuval = $('sahne');
 const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DUR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>';
 const DON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a8 8 0 1 0 1 6M20 3v5h-5"/></svg>';
+const SES = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/></svg>';
+const SESSIZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></svg>';
 
 let renderer;
 try {
@@ -51,13 +54,15 @@ function basla() {
     $('don').innerHTML = el.kendi ? DUR : DON;
     $('don').setAttribute('aria-label', el.kendi ? 'Dönmeyi durdur' : 'Kendi kendine döndür');
   }
-  function eylemVer(durum) {
+  function eylemVer(durum, kullanici) {
+    if (kullanici) ses.uyan();
     acik = durum;
     kok.classList.toggle('etkin', acik);
     const e = model.eylem;
     $('eylem').textContent = acik ? e.kapat : e.ac;
     $('not').setAttribute('aria-hidden', !acik);
     e.degistir(acik);
+    if (kullanici) model.sesVer?.(acik);
     ciz = true;
   }
 
@@ -77,7 +82,7 @@ function basla() {
         r.sec(i);
         [...$('renkler').children].forEach((d, j) => d.setAttribute('aria-pressed', j === i));
         kok.style.setProperty('--zemin2', model.zemin2);
-        if (!acik) eylemVer(true); // rengi görmek için kılıç açılır
+        if (!acik) eylemVer(true, true); // rengi görmek için kılıç açılır
         ciz = true;
       };
       return b;
@@ -99,7 +104,7 @@ function basla() {
     try {
       const { kur } = await kayit.yukle();
       if (benim !== sira) return;
-      model = kur({ renderer, azHareket });
+      model = kur({ renderer, azHareket, ses });
     } catch (hata) {
       console.error(hata);
       if (benim === sira) $('durum').textContent = 'Model yüklenemedi. Bağlantını kontrol edip sayfayı yenile.';
@@ -118,6 +123,7 @@ function basla() {
 
   // Ekran kartı belleğini boşalt; telefonda modeller üst üste birikmesin
   function kaldir() {
+    ses.sustur();
     if (!model) return;
     for (const kokNesne of [model.nesne, model.sahne]) {
       kokNesne?.removeFromParent();
@@ -137,9 +143,15 @@ function basla() {
     ciz = true;
   }
 
-  $('eylem').onclick = () => model?.eylem && eylemVer(!acik);
+  $('eylem').onclick = () => model?.eylem && eylemVer(!acik, true);
   $('don').onclick = () => { el.kendi = !el.kendi; el.bekle = 0; donDugmesi(); };
   $('basa').onclick = () => el.evEDon();
+  function sesDugmesi() {
+    $('ses').innerHTML = ses.acik ? SES : SESSIZ;
+    $('ses').setAttribute('aria-label', ses.acik ? 'Sesi kapat' : 'Sesi aç');
+  }
+  $('ses').onclick = () => { ses.ayarla(!ses.acik); sesDugmesi(); };
+  sesDugmesi();
   el.kendi = !azHareket;
   donDugmesi();
 
@@ -157,12 +169,16 @@ function basla() {
   document.fonts?.ready.then(kadraj);
   goster(location.hash.slice(1));
 
-  let once = performance.now(), gecen = 0;
+  let once = performance.now(), gecen = 0, hareket = 0;
+  const eskiDonus = new THREE.Quaternion();
   renderer.setAnimationLoop(simdi => {
     const sn = Math.min(Math.max((simdi - once) / 1000, 0), 0.05);
     once = simdi; gecen += sn;
     if (!model && !ciz) return;
-    const dondu = el.guncelle(sn), oynadi = model?.guncelle?.(sn, gecen);
+    const dondu = el.guncelle(sn), aci = eskiDonus.angleTo(el.donus);
+    eskiDonus.copy(el.donus);
+    if (sn) hareket += (Math.max(0, aci / sn - 0.6) - hareket) * Math.min(1, sn * 12); // kendi yavaş dönüşü sayılmaz
+    const oynadi = model?.guncelle?.(sn, gecen, hareket);
     if (!dondu && !oynadi && !ciz) return; // değişen yoksa çizme, pil harcama
     ciz = false;
     kok.classList.toggle('yakin', el.yakin > 1.2); // yazılar modelin önünden çekilsin

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { torna, pahliKutu } from '../parca.js';
+import { torna, pahliKutu, boyHalesi } from '../parca.js';
 
 const AGIZ = 0.8, BOY = 4, KALIN = 0.052; // namlu ağzı, bıçak boyu, bıçak yarıçapı
 
@@ -48,7 +48,7 @@ const RENKLER = [
 ];
 const arka = z => `radial-gradient(90% 65% at 50% 45%,${z})`;
 
-export function kur({ azHareket }) {
+export function kur({ azHareket, ses }) {
   const nesne = new THREE.Group(), ic = new THREE.Group();
   nesne.add(ic);
   ic.add(kabza());
@@ -56,37 +56,13 @@ export function kur({ azHareket }) {
   const cekirdek = new THREE.Mesh(new THREE.CylinderGeometry(KALIN * .92, KALIN, 1, 24, 1, true).translate(0, .5, 0), new THREE.MeshBasicMaterial({ toneMapped: false }));
   const uc = new THREE.Mesh(new THREE.SphereGeometry(KALIN * .92, 24, 12), cekirdek.material); // yuvarlak uç
   cekirdek.position.y = AGIZ;
-  // Parıltı: her pikselin bıçağa en yakın uzaklığından hesaplanır, hangi açıdan bakılırsa bakılsın yumuşak kalır
-  const u = { boy: { value: 0 }, guc: { value: 1 }, renk: { value: new THREE.Color() } };
-  const hale = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-    uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    vertexShader: `uniform float boy;varying vec3 a,b,p;
-      void main(){
-        a=(modelViewMatrix*vec4(0.,${AGIZ.toFixed(2)},0.,1.)).xyz; b=(modelViewMatrix*vec4(0.,${AGIZ.toFixed(2)}+boy,0.,1.)).xyz;
-        vec3 uc=position.y>0.?b:a, bak=normalize(uc), d=b-a;
-        d-=dot(d,bak)*bak;
-        vec3 boyca=length(d)>1e-3?normalize(d):vec3(0.,1.,0.);
-        p=uc+(boyca*position.y+cross(bak,boyca)*position.x)*.8;
-        gl_Position=projectionMatrix*vec4(p,1.);
-      }`,
-    fragmentShader: `uniform float guc;uniform vec3 renk;varying vec3 a,b,p;
-      void main(){
-        vec3 d=normalize(p), v=b-a;
-        float vv=dot(v,v), vd=dot(v,d), t=clamp((vd*dot(a,d)-dot(a,v))/max(vv-vd*vd,1e-5),0.,1.);
-        vec3 q=a+v*t;
-        float u=max(length(q-dot(q,d)*d)-${KALIN.toFixed(3)},0.);
-        float ic=exp(-u*20.), dis=exp(-u*5.)*.55*smoothstep(.78,.2,u);
-        gl_FragColor=vec4(mix(renk,vec3(1.),ic*.45),min((ic+dis)*guc,1.));
-      }`,
-  }));
-  hale.frustumCulled = false;
-  hale.renderOrder = 2;
+  const hale = boyHalesi({ bas: AGIZ, kalin: KALIN }), u = hale.material.uniforms;
   ic.add(cekirdek, uc, hale);
   const isik = new THREE.PointLight('#fff', 0, 0, 1.6);
   isik.position.y = 1.25;
   ic.add(isik);
 
-  let acik = false, p = 0;
+  let acik = false, p = 0, ugultu = null, eskiSav = 0;
   const model = {
     nesne,
     yaricap: 1.06,
@@ -108,7 +84,20 @@ export function kur({ azHareket }) {
         model.zemin2 = arka(zemin);
       },
     },
-    guncelle(sn, gecen) {
+    sesVer(d) {
+      if (d) {
+        ses.cal('savrulma', { guc: 0.55, hiz: 1.25 });
+        ugultu = ses.ugultu({ teller: [['sawtooth', 92, .34], ['sawtooth', 93.6, .3], ['triangle', 184, .3], ['sine', 46, .5]], suz: 520, titre: [7.5, .12] });
+        ugultu.hiz(0.45, 0.001); ugultu.hiz(1, 0.12); ugultu.guc(0.24, 0.05);
+      } else {
+        ses.cal('savrulma', { guc: 0.4, hiz: 0.8 });
+        ugultu?.hiz(0.4, 0.12); ugultu?.dur(0.1); ugultu = null;
+      }
+    },
+    guncelle(sn, gecen, hareket) {
+      // Hızlı çevirince uğultu tizleşip yükselir
+      const sav = Math.min(1, hareket / 9);
+      if (ugultu && Math.abs(sav - eskiSav) > 0.02) { ugultu.hiz(1 + 0.55 * sav); ugultu.guc(0.24 + 0.3 * sav); eskiSav = sav; }
       if (azHareket) return false;
       const once = p;
       p = acik ? Math.min(1, p + sn / 0.45) : Math.max(0, p - sn / 0.35);

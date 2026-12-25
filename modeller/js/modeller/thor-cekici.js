@@ -37,7 +37,7 @@ function oyma() {
   return d;
 }
 
-export function kur({ azHareket }) {
+export function kur({ azHareket, ses }) {
   const nesne = new THREE.Group(), ic = new THREE.Group();
   ic.position.y = 0.72;
   nesne.add(ic);
@@ -83,7 +83,7 @@ export function kur({ azHareket }) {
   sahne.add(gok, ark, isik);
   gok.guc = ark.guc = 0;
 
-  let acik = false, vurus = 0, bekle = 0, arkBekle = 0;
+  let acik = false, elektrik = null, vurus = 0, bekle = 0, arkBekle = 0;
   const yuzey = () => { // çekiç başının yüzeyinde rastgele nokta
     const n = V((Math.random() - .5) * 1.8, (Math.random() - .5) * 1.1, (Math.random() - .5) * 1.1), e = Math.random() < .5 ? 'y' : 'z';
     n[e] = Math.sign(n[e]) * .56;
@@ -101,6 +101,7 @@ export function kur({ azHareket }) {
     }
     isik.position.set(hedef.x, hedef.y + .8, hedef.z + 1.2);
     vurus = 1.9; // 1'in üstü: sönmeden önce kısa bir an tam parlak kalır
+    ses.cal('gok-gurultusu', { guc: 0.65 + Math.random() * 0.35, hiz: 0.85 + Math.random() * 0.35 });
     bekle = 0.9 + Math.random() * 1.5; // saniyede en çok bir çakma: göz yormasın
   }
   return {
@@ -112,6 +113,9 @@ export function kur({ azHareket }) {
     eylem: {
       ac: 'Şimşek çağır', kapat: 'Fırtınayı dindir', not: 'Onu yalnızca layık olan kaldırabilir.',
       degistir(d) { acik = d; bekle = 0.35; if (azHareket) u.isi.value = +d; },
+    },
+    sesVer(d) {
+      if (d) { ses.onYukle('gok-gurultusu'); elektrik = ses.dongu('elektrik', 0.8); elektrik.guc(0.13, 0.4); if (azHareket) ses.cal('gok-gurultusu'); } else { elektrik?.dur(0.3); elektrik = null; }
     },
     guncelle(sn, gecen) {
       if (azHareket) return false;

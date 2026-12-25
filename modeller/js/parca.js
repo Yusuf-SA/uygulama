@@ -83,3 +83,35 @@ export function kivilcimlar({ sayi = 70, renk = '#ff8024', genis = 3.6, boy = 5,
   p.ayarla = (zaman, guc) => { m.uniforms.zaman.value = zaman; m.uniforms.guc.value = guc; p.visible = guc > 0.01; };
   return p;
 }
+
+// Uzun ışıklı cisimlerin parıltısı: y ekseninde `bas`tan başlayıp u.boy kadar süren çizginin çevresi.
+// `arkada`: ışık cismin üstünü örtmez, yalnız çevresinden taşar.
+// Her pikselin çizgiye en yakın uzaklığından hesaplanır; hangi açıdan bakılırsa bakılsın yumuşak kalır.
+export function boyHalesi({ bas, kalin, ic = 1, dis = 0.55, arkada = false }) {
+  const f = x => x.toFixed(3);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: { boy: { value: 0 }, guc: { value: 1 }, renk: { value: new THREE.Color() } },
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    vertexShader: `uniform float boy;varying vec3 a,b,p;
+      void main(){
+        a=(modelViewMatrix*vec4(0.,${f(bas)},0.,1.)).xyz; b=(modelViewMatrix*vec4(0.,${f(bas)}+boy,0.,1.)).xyz;
+        vec3 uc=position.y>0.?b:a, bak=normalize(uc), d=b-a;
+        d-=dot(d,bak)*bak;
+        vec3 boyca=length(d)>1e-3?normalize(d):vec3(0.,1.,0.);
+        p=uc+(boyca*position.y+cross(bak,boyca)*position.x)*${f(kalin + 0.76)};
+        gl_Position=projectionMatrix*vec4(p,1.);${arkada ? 'gl_Position.z=gl_Position.w*.9999;' : ''}
+      }`,
+    fragmentShader: `uniform float guc;uniform vec3 renk;varying vec3 a,b,p;
+      void main(){
+        vec3 d=normalize(p), v=b-a;
+        float vv=dot(v,v), vd=dot(v,d), t=clamp((vd*dot(a,d)-dot(a,v))/max(vv-vd*vd,1e-5),0.,1.);
+        vec3 q=a+v*t;
+        float u=max(length(q-dot(q,d)*d)-${f(kalin)},0.);
+        float ic=exp(-u*20.)*${f(ic)}, dis=exp(-u*5.)*${f(dis)}*smoothstep(.76,.2,u);
+        gl_FragColor=vec4(mix(renk,vec3(1.),ic*.45),min((ic+dis)*guc,1.));
+      }`,
+  }));
+  m.frustumCulled = false;
+  m.renderOrder = 2;
+  return m;
+}

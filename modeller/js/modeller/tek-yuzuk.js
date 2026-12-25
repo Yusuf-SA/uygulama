@@ -74,7 +74,7 @@ function yaziDokusu(renderer) {
   return d;
 }
 
-export function kur({ renderer, azHareket }) {
+export function kur({ renderer, azHareket, ses }) {
   const u = { isi: { value: 0 }, cephe: { value: 0 }, zaman: { value: 0 } };
   const altin = new THREE.Color('#ffc65c'), kor = new THREE.Color('#d9772b');
   const m = new THREE.MeshStandardMaterial({
@@ -100,7 +100,7 @@ export function kur({ renderer, azHareket }) {
   nesne.add(new THREE.Mesh(yariHalka(true), m), new THREE.Mesh(yariHalka(false), m));
   const sahne = kivilcimlar();
 
-  let acik = false;
+  let acik = false, ates = null;
   return {
     nesne, sahne,
     yaricap: 1.17,
@@ -118,8 +118,10 @@ export function kur({ renderer, azHareket }) {
       uygula() {
         const i = u.isi.value;
         m.color.lerpColors(altin, kor, i);
-        m.envMapIntensity = 1.15 - 0.9 * i;
       },
+    },
+    sesVer(d) {
+      if (d) { ses.cal('savrulma', { guc: 0.4, hiz: 0.6 }); ates = ses.dongu('ates'); ates.guc(0.95, 0.5); } else { ates?.dur(0.4); ates = null; }
     },
     guncelle(sn, gecen) {
       if (azHareket) return false;

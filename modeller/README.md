@@ -10,5 +10,10 @@ Telefonda parmakla döndürülen 3D modeller. Derleme adımı yok, düz HTML/CSS
 ## Kaynaklar
 
 - three.js 0.184.0, MIT (`js/vendor/three-LICENSE.txt`).
-- Yüzükteki harflerin çizimi: Tengwar Annatar Italic, © 2004-2005 Johan Winge. Ticari olmayan kullanım için ücretsiz.
-- Tek Yüzük, ışın kılıcı, altın Snitch ve Mjölnir hak sahiplerinin eserleridir. Modeller kodla sıfırdan çizildi; bu bir hayran çalışmasıdır.
+- Yüzük ve Sting'deki harflerin çizimi: Tengwar Annatar Italic, © 2004-2005 Johan Winge. Ticari olmayan kullanım için ücretsiz.
+- Ses kayıtları (`ses/`), hepsi CC0 1.0 (kamu malı, kaynak göstermek gerekmez):
+  - `ates`, `elektrik`, `kanat`, `savrulma`: OpenGameArt; `kilic-cek`, `metal`: Kenney.
+    İkisi de npm `game-sound-effects` paketinden.
+  - `gok-gurultusu`, `parilti`, `guc-ac`, `guc-kapat`: SFX Kit by Wyzowl, npm `sfx-brain-kit` paketinden.
+- Işın kılıcı, reaktör ve Sting uğultusu ile Snitch vızıltısı kayıt değil, `js/ses.js` içinde üretilir.
+- Tek Yüzük, Sting, ışın kılıcı, altın Snitch, Mjölnir ve ark reaktörü hak sahiplerinin eserleridir. Modeller kodla sıfırdan çizildi; bu bir hayran çalışmasıdır.

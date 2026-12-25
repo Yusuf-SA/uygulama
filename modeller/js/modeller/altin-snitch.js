@@ -83,7 +83,7 @@ function kanat(yon, malzeme) {
   return ag;
 }
 
-export function kur({ azHareket }) {
+export function kur({ azHareket, ses }) {
   const nesne = new THREE.Group(), ic = new THREE.Group();
   nesne.add(ic);
   const { renk, kabart } = isleme();
@@ -100,7 +100,7 @@ export function kur({ azHareket }) {
   ic.add(...kanatlar);
   const sahne = kivilcimlar({ sayi: 60, renk: '#ffe08a', genis: 7, boy: 8, tane: 1.5 });
 
-  let acik = false, p = 0;
+  let acik = false, p = 0, viz = null;
   const model = {
     nesne, sahne,
     yaricap: 1.24,
@@ -111,12 +111,19 @@ export function kur({ azHareket }) {
       ac: 'Uçur', kapat: 'Yakala', not: 'Yakalayan arayıcı takımına 150 puan kazandırır ve maç biter.',
       degistir(d) { acik = d; if (azHareket) { p = +d; uygula(0); } },
     },
+    sesVer(d) {
+      if (d) {
+        ses.cal('parilti', { guc: 0.45 }); ses.cal('kanat', { guc: 0.8, hiz: 1.5 });
+        viz = ses.vizilti(); viz.hiz(0.5, 0.001); viz.hiz(1, 0.35); viz.guc(0.32, 0.3);
+      } else { ses.cal('metal', { guc: 0.4, hiz: 1.5, gecikme: 0.45 }); viz?.hiz(0.5, 0.2); viz?.dur(0.15); viz = null; }
+    },
     guncelle(sn, gecen) {
       if (azHareket) return false;
       const once = p;
       p = acik ? Math.min(1, p + sn / 0.9) : Math.max(0, p - sn / 0.7);
       sahne.ayarla(gecen, p * 0.8);
       if (!p && !once) return false;
+      viz?.hiz(1 + 0.16 * Math.sin(gecen * 2.3) + 0.08 * Math.sin(gecen * 4.3)); // süzülürken tizleşip pesleşir
       uygula(gecen);
       return true;
     },
