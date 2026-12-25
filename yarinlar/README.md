@@ -4,7 +4,7 @@ C. M. Kösemen'in *All Tomorrows* kitabındaki insan sonrası türler, telefonda
 `modeller` klasöründeki model vitrininin kardeşi; görüntüleyicinin temeli oradan alındı.
 
 - **Çalıştırma:** `yarinlar` klasöründe `python3 -m http.server` yaz, `http://localhost:8000` adresini aç.
-- **Bir yontuyu değiştirme:** `araclar/turler/<ad>.mjs` dosyasını düzenle, `node araclar/yap.mjs <ad>` çalıştır. `veri/<ad>.bin` yenilenir. Ek paket gerekmez.
+- **Bir yontuyu değiştirme:** `araclar/turler/<ad>.mjs` dosyasını düzenle, `node araclar/yap.mjs <ad>` çalıştır. `veri/<ad>.json` yenilenir. Ek paket gerekmez.
 - **Yeni tür:** adımlar `js/turler.js` başında.
 
 | Klasör | İçinde |

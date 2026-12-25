@@ -1,5 +1,5 @@
 // Yontu: yumuşakça kaynaşan hacimlerden (kapsül, elips) iskeletli, boyalı ağ üretir.
-// Türler araclar/turler/ içinde tarif edilir; `node araclar/yap.mjs [tür]` veri/*.bin dosyalarını yazar.
+// Türler araclar/turler/ içinde tarif edilir; `node araclar/yap.mjs [tür]` veri/*.json dosyalarını yazar.
 const { min, max, abs, sqrt, exp, sin, cos, floor, hypot, PI } = Math;
 export const kis = (x, a = 0, b = 1) => min(max(x, a), b);
 export const kar = (a, b, t) => a + (b - a) * t;

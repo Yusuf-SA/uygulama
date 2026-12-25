@@ -11,6 +11,6 @@ if (!tur) {
   const t = performance.now(), s = new Yontu();
   (await import(`./turler/${tur}.mjs`)).default(s);
   const r = s.uret();
-  writeFileSync(new URL(`../veri/${tur}.bin`, import.meta.url), r.veri);
+  writeFileSync(new URL(`../veri/${tur}.json`, import.meta.url), JSON.stringify({ ag: r.veri.toString('base64') }));
   console.log(tur.padEnd(14), r.n, 'nokta', r.ucgen, 'üçgen', (r.veri.length / 1024 | 0) + ' KB', ((performance.now() - t) / 1000).toFixed(1) + ' sn');
 }

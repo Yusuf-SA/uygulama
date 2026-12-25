@@ -1,10 +1,12 @@
 import * as THREE from 'three';
-// veri/*.bin dosyasını (bkz. araclar/yontu.mjs) iskeletli, derili bir bedene çevirir.
+// veri/*.json dosyasını (bkz. araclar/yontu.mjs) iskeletli, derili bir bedene çevirir.
 
 export async function bedenYukle(ad) {
-  const r = await fetch(new URL(`../veri/${ad}.bin`, import.meta.url));
+  const r = await fetch(new URL(`../veri/${ad}.json`, import.meta.url));
   if (!r.ok) throw new Error(ad + ' ' + r.status);
-  return r.arrayBuffer();
+  const s = atob((await r.json()).ag), b = new Uint8Array(s.length); // base64: ikili dosyalar herkese açık sayfada sunulmuyor
+  for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+  return b.buffer;
 }
 
 const GURULTU = `
