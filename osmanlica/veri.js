@@ -1,0 +1,150 @@
+// Osmanlıca öğren: bütün ders içeriği bu dosyada.
+// Kelime biçimi: "osmanlıca|okunuş|anlam" (anlam yalnızca gerekince yazılır)
+
+const HARFLER = [
+  // [harf, ad, ses, ipucu, örnek]
+  ["ا", "elif", "a / e", "Başta e, a, ı veya i için taşıyıcıdır; ortada ve sonda çoğunlukla a okunur. Üstünde med varsa (آ) kesin a'dır.", "آت|at"],
+  ["ب", "be", "b", "Tek nokta altta. Kelime sonunda p okunabilir: كتاب, kitap.", "بال|bal"],
+  ["پ", "pe", "p", "Altta üç nokta. Arapçada yoktur, Farsçadan gelir.", "پاره|para"],
+  ["ت", "te", "t", "Üstte iki nokta. İnce ünlülerle kullanılır; kalınlarda genellikle ط gelir.", "تل|tel"],
+  ["ث", "se", "s (peltek)", "Üstte üç nokta. Yalnızca Arapça kelimelerde geçer, Türkçede s okunur.", "اثر|eser"],
+  ["ج", "cim", "c", "Nokta karnında. Kelime sonunda ç okunabilir: آغاج, ağaç.", "جان|can"],
+  ["چ", "çim", "ç", "Karnında üç nokta.", "چای|çay"],
+  ["ح", "ha", "h (boğazdan)", "Noktasızdır. Yalnızca Arapça kelimelerde geçer.", "حال|hâl"],
+  ["خ", "hı", "h (hırıltılı)", "Nokta üstte. Bugün h ile yazılır.", "خبر|haber"],
+  ["د", "dal", "d", "Kendinden sonraki harfe bağlanmaz.", "درد|dert"],
+  ["ذ", "zel", "z (peltek)", "Dal gibi yazılır, üstünde nokta vardır. Türkçede z okunur.", "لذت|lezzet"],
+  ["ر", "re", "r", "Satırın altına iner, sonraki harfe bağlanmaz.", "یر|yer"],
+  ["ز", "ze", "z", "Re gibi yazılır, üstünde nokta vardır. Türkçe kelimelerin z'si budur.", "سوز|söz"],
+  ["ژ", "je", "j", "Re gibi yazılır, üstünde üç nokta vardır. Çok az kelimede geçer.", "ژاله|jale"],
+  ["س", "sin", "s", "Üç dişlidir. İnce ünlülerle kullanılır; kalınlarda genellikle ص gelir.", "سس|ses"],
+  ["ش", "şın", "ş", "Sin gibi yazılır, üstünde üç nokta vardır.", "شهر|şehir"],
+  ["ص", "sad", "s (kalın)", "Türkçe kelimelerde kalın ünlülerin yanındaki s'dir.", "صو|su"],
+  ["ض", "dad", "d / z", "Arapça kelimelerde geçer; çoğunlukla z, bazen d okunur: رمضان ramazan, ضربه darbe.", "ضرر|zarar"],
+  ["ط", "tı", "t (kalın)", "Kalın ünlülerin yanındaki t'dir. Bazı kelimelerde bugün d olmuştur: طاغ, dağ.", "طاش|taş"],
+  ["ظ", "zı", "z (kalın)", "Tı gibi yazılır, üstünde nokta vardır. Arapça kelimelerde geçer.", "نظر|nazar"],
+  ["ع", "ayın", "ünlü taşır", "Kendi sesi bugün duyulmaz; yanındaki ünlüyle okunur: عشق aşk, علم ilim, عثمان Osman.", "عشق|aşk"],
+  ["غ", "gayın", "ğ / g", "Ayın gibi yazılır, üstünde nokta vardır. Kalın ünlülerin yanındadır.", "باغ|bağ"],
+  ["ف", "fe", "f", "Yuvarlak baş, tek nokta. Son biçimi satırda uzanır.", "فكر|fikir"],
+  ["ق", "kaf", "k (kalın)", "Kalın ünlülerin yanındaki k'dır. Son biçimi satırın altına iner.", "قوش|kuş"],
+  ["ك", "kef", "k (ince)", "İnce ünlülerin yanındaki k'dır. Birçok metinde g ve ñ için de aynı harf yazılır.", "كتاب|kitap"],
+  ["گ", "gef", "g / ğ (ince)", "Kef'e eklenen ikinci çizgi. Eski metinlerde çizgi sık sık atlanır.", "گل|gül"],
+  ["ڭ", "nef", "n (genizden)", "Sağır kef veya nazal n de denir. Eski ng sesidir; bugün n okunur.", "دڭز|deniz"],
+  ["ل", "lam", "l", "Elifle birleşince özel biçim alır: لا (lamelif).", "لاله|lale"],
+  ["م", "mim", "m", "Küçük kapalı bir halka.", "ملت|millet"],
+  ["ن", "nun", "n", "Üstte tek nokta. Son biçimi derin bir çanaktır.", "نور|nur"],
+  ["و", "vav", "v / o ö u ü", "Beş sesi birden karşılar. Sonraki harfe bağlanmaz.", "یول|yol"],
+  ["ه", "he", "h / a e", "Kelime sonunda çoğunlukla a veya e okunur: پاره para, نه ne.", "نه|ne"],
+  ["ی", "ye", "y / ı i", "Başta ve ortada altında iki nokta vardır, sonda noktasız yazılır.", "یدی|yedi"],
+];
+
+const BAGLANMAZ = "اآأدذرزژوؤء";
+
+// Giriş ekranındaki kelime çözümlemesi: [kelime, okunuş, harf harf ses, not]
+const COZUM = [
+  ["گوڭل", "gönül", ["g", "ö", "ñ", "l"], "Son hecedeki ü yazılmaz. ڭ, bugün n okuduğumuz geniz sesidir."],
+  ["كتاب", "kitap", ["k", "t", "a", "p"], "İlk hecedeki i yazılmaz; okuyan kelimeyi tanıyıp tamamlar."],
+  ["استانبول", "İstanbul", ["i", "s", "t", "a", "n", "b", "u", "l"], "Bütün sesleri yazılan bir kelime. Elif burada i sesini taşır."],
+  ["چوجق", "çocuk", ["ç", "o", "c", "k"], "İkinci hecenin u'su yazılmaz. ق kelimenin kalın okunduğunu söyler."],
+  ["پادشاه", "padişah", ["p", "a", "d", "ş", "a", "h"], "Elif ve dal sonraki harfe bağlanmadığı için kelime parçalı durur."],
+  ["عثمانلی", "Osmanlı", ["o", "s", "m", "a", "n", "l", "ı"], "ع burada o sesini taşır. ث Arapçadaki peltek s'dir."],
+  ["خواجه", "hoca", ["h", "·", "o", "c", "a"], "Farsçadan kalan و yazılır ama okunmaz. Sondaki ه, a sesidir."],
+  ["دڭز", "deniz", ["d", "ñ", "z"], "Beş sesli kelime üç harfle yazılır."],
+];
+
+const DERSLER = [
+  { ad: "İlk harfler", simge: "ب", harfler: "ابتدرل",
+    giris: "Osmanlıca sağdan sola yazılır. Harfler birbirine bağlanır ve kelimedeki yerine göre biçim değiştirir. ا د ر ise kendinden sonraki harfe bağlanmaz.",
+    kelimeler: ["بابا|baba", "آت|at", "ال|el", "بال|bal", "دال|dal", "تل|tel", "درد|dert", "ادب|edep|terbiye", "آلت|alt", "بلا|bela", "بلبل|bülbül", "برابر|beraber", "دلبر|dilber|güzel, gönül alan", "دربدر|derbeder|kapı kapı dolaşan, dağınık"] },
+  { ad: "Ünlü taşıyanlar", simge: "و", harfler: "منوهی",
+    giris: "Vav, he ve ye hem ünsüz hem ünlü olabilir. Hangisi olduğunu kelimenin bütünü söyler: یول yol, وار var.",
+    kelimeler: ["بن|ben", "آی|ay", "نه|ne", "یر|yer", "وار|var", "یول|yol", "نور|nur|ışık", "آدم|adam", "ملت|millet", "دولت|devlet", "دنیا|dünya", "لاله|lale", "بهار|bahar", "مهر|mühür", "امید|ümit", "یالان|yalan", "یارین|yarın", "آرمود|armut", "اورمان|orman", "الما|elma", "والده|valide|anne", "درمان|derman|ilaç, çare"] },
+  { ad: "Dişliler ve noktalar", simge: "ش", harfler: "پسشزژ",
+    giris: "Aynı gövde, farklı nokta: ب ile پ, ر ile ز ve ژ, س ile ش. Osmanlıca okumanın yarısı noktayı görmektir.",
+    kelimeler: ["سن|sen", "سس|ses", "سوز|söz", "یوز|yüz", "ایش|iş", "درس|ders", "پاره|para", "پدر|peder|baba", "شهر|şehir", "آتش|ateş", "دوست|dost", "زمان|zaman", "سلام|selam", "شیشه|şişe", "پوسته|posta", "پنبه|pembe", "ژاله|jale|çiy tanesi", "اوزوم|üzüm", "مدرسه|medrese|okul", "پادشاه|padişah", "استانبول|İstanbul"] },
+  { ad: "Cim ailesi", simge: "ج", harfler: "جچحخ",
+    giris: "Dört harf tek gövdeden çıkar: ج ç değil c, چ ç, ح ve خ ise bugün ikisi de h. Noktanın yerine bakın: karnında mı, üstünde mi, yok mu?",
+    kelimeler: ["جان|can", "آج|aç", "اوچ|üç", "چای|çay", "حال|hâl", "روح|ruh", "خبر|haber", "بخت|baht|talih", "جواب|cevap", "حیات|hayat", "حمام|hamam", "خانه|hane|ev", "خسته|hasta", "خواجه|hoca", "تاریخ|tarih", "مژده|müjde", "چشمه|çeşme", "چارشی|çarşı", "پنجره|pencere"] },
+  { ad: "Kef ile kaf", simge: "گ", harfler: "كگڭقغ",
+    giris: "Kalın kelimede ق ve غ, ince kelimede ك ve گ. Bu ayrım kelimenin ünlülerini tahmin etmenin en güvenilir yoludur. ڭ ise bugün n okunur.",
+    kelimeler: ["گل|gül", "گوز|göz", "گون|gün", "قوش|kuş", "قیش|kış", "قره|kara", "قلم|kalem", "قپو|kapı", "باغ|bağ", "یڭی|yeni", "دڭز|deniz", "گوڭل|gönül", "گیجه|gece", "كتاب|kitap", "مكتب|mektep|okul", "بالق|balık", "چوجق|çocuk", "اكمك|ekmek", "كوپك|köpek", "كوپری|köprü", "آغاج|ağaç", "یاغمور|yağmur", "قارداش|kardeş"] },
+  { ad: "Kalın sesler", simge: "ص", harfler: "صضطظ",
+    giris: "ص ve ط Türkçe kelimelerde kalın ünlülerin s'si ve t'sidir: صو su, طاش taş. ض ve ظ ise Arapça kelimelerde geçer, çoğunlukla z okunur.",
+    kelimeler: ["صو|su", "صوڭ|son", "صاچ|saç", "طاش|taş", "طوز|tuz", "طوپ|top", "طاغ|dağ", "خط|hat|çizgi, yazı", "اوطه|oda", "وطن|vatan", "نظر|nazar|bakış", "ضرر|zarar", "صباح|sabah", "صاری|sarı", "حاضر|hazır", "نظام|nizam|düzen", "طاوق|tavuk", "طلبه|talebe|öğrenci", "آلتون|altın", "رمضان|ramazan", "قرمزی|kırmızı", "مكتوب|mektup", "آرقداش|arkadaş"] },
+  { ad: "Arapçadan gelenler", simge: "ع", harfler: "ثذعف",
+    giris: "ع okunmaz, yanındaki ünlüyü taşır. ث ve ذ Türkçede s ve z olur. Hemze (ئ) iki ünlüyü ayırır: رئیس reis.",
+    kelimeler: ["علم|ilim", "عشق|aşk", "شعر|şiir", "اثر|eser", "فكر|fikir", "ذكر|zikir|anma", "ظفر|zafer", "صفر|sıfır", "لذت|lezzet", "ثواب|sevap", "مثال|misal|örnek", "رئیس|reis|başkan", "ساعت|saat", "عسكر|asker", "صنعت|sanat", "معلم|muallim|öğretmen", "صفحه|sayfa", "قهوه|kahve", "كوفته|köfte", "عائله|aile", "افندی|efendi", "وظیفه|vazife|görev", "عثمانلی|Osmanlı"] },
+  { ad: "Ünlüleri bulmak", simge: "او",
+    giris: "Sekiz ünlü için dört harf vardır: ا و ی ه. Eksik kalanı komşu ünsüzler tamamlar.",
+    kurallar: [
+      ["Kelime başında iki harf", "او ile başlayan kelime o, ö, u veya ü ile; ای ile başlayan ı veya i ile; آ ile başlayan a ile okunur.", ["اون|on", "اوزون|uzun", "اوڭ|ön", "اوچ|üç", "ایپ|ip", "ایلك|ilk", "ایشیق|ışık", "ایكی|iki"]],
+      ["Tek başına elif", "Başta yalın ا varsa Türkçe kelimede çoğunlukla e okunur.", ["ال|el", "ات|et", "اكمك|ekmek"]],
+      ["Sonda he", "Kelime sonundaki ه çoğunlukla a veya e'dir.", ["دده|dede", "یاره|yara", "كیمسه|kimse"]],
+      ["Ünsüz ünlüyü belirler", "Aynı iskelet, kalın ünsüzle kalın, ince ünsüzle ince okunur.", ["قار|kar", "كار|kâr|kazanç", "قیر|kır", "كیر|kir", "قول|kul", "كول|kül", "طوز|tuz", "توز|toz"]],
+    ] },
+  { ad: "Değişmeyen ekler", simge: "لر",
+    giris: "Bugün ekler ünlü uyumuna göre değişir; Osmanlıcada yazılışları neredeyse hiç değişmez. Aşağıdaki ekleri tanıyınca her cümlede tanıdık bir parça görürsünüz.",
+    kurallar: [
+      ["لر çoğul", "-lar ve -ler aynı yazılır.", ["كتابلر|kitaplar", "گوزلر|gözler"]],
+      ["ده ve دن", "-da, -de, -ta, -te için ده; -dan, -den, -tan, -ten için دن.", ["یولده|yolda", "كتابده|kitapta", "شهردن|şehirden"]],
+      ["ڭ, ی, ه", "-ın eki ڭ ile, -ı eki ی ile, -a eki ه ile yazılır.", ["كتابڭ|kitabın", "كتابی|kitabı", "یوله|yola"]],
+      ["م ve مز", "Benim için م, bizim için مز. Aradaki ünlü yazılmaz.", ["كتابم|kitabım", "شهرمز|şehrimiz"]],
+      ["لق / لك, جی, لی, سز", "Kalın kelimeye لق, ince kelimeye لك gelir.", ["چوجقلق|çocukluk", "گوزللك|güzellik", "بالقجی|balıkçı", "آتلی|atlı", "صوسز|susuz"]],
+      ["Fiiller", "Mastar مق / مك, geçmiş zaman دی, şimdiki zaman یور, bildirme در.", ["یازمق|yazmak", "گلمك|gelmek", "یازدی|yazdı", "گلدی|geldi", "گلیور|geliyor", "گوزلدر|güzeldir"]],
+    ] },
+  { ad: "Rakamlar", simge: "٧", rakam: true,
+    giris: "Yazı sağdan sola akar ama sayılar bugünkü gibi soldan sağa yazılır: ١٤٥٣, 1453. Belgelerdeki yıllar çoğunlukla hicrî veya rumîdir; rumî yıla 584 eklemek yaklaşık milâdî yılı verir.",
+    kelimeler: ["بر|bir", "ایكی|iki", "اوچ|üç", "درت|dört", "بش|beş", "آلتی|altı", "یدی|yedi", "سكز|sekiz", "طقوز|dokuz", "اون|on"] },
+  { ad: "Tamlamalar", simge: "ال",
+    giris: "Osmanlıca metinlerde Türkçe tamlamanın yanında Farsça ve Arapça tamlamalar da vardır. Tamlama işareti çoğu zaman yazılmaz, okuyan ekler.",
+    kurallar: [
+      ["Farsça tamlama", "İki kelimenin arasına yazılmayan bir -ı / -i girer ve sıra terstir: önce tamlanan, sonra tamlayan.", ["آب حیات|âb-ı hayât|hayat suyu", "خط همایون|hatt-ı hümâyûn|padişah yazısı", "دولت علیه|Devlet-i Aliyye|yüce devlet, Osmanlı Devleti", "باب عالی|Bâb-ı Âlî|yüce kapı, sadrazamlık"]],
+      ["Ünlüyle bitince", "Sondaki ه üstüne hemze alır ve -i okunur; ا ile biten kelimeye ی eklenir ve -yı okunur.", ["خانهٔ دل|hâne-i dil|gönül evi", "دریای سیاه|deryâ-yı siyâh|kara deniz"]],
+      ["Arapça tamlama, okunan lam", "ال takısının lam'ı ا ب ج ح خ ع غ ف ق ك م و ه ی önünde okunur.", ["دارالفنون|dârülfünûn|fenler evi, üniversite", "بیت‌المال|beytülmâl|devlet hazinesi", "شیخ‌الاسلام|şeyhülislâm|en yüksek din görevlisi"]],
+      ["Arapça tamlama, okunmayan lam", "Öteki harflerin önünde lam okunmaz, sonraki harf ikizleşir.", ["عبدالرحمن|Abdurrahman", "عزالدین|İzzeddin"]],
+    ] },
+  { ad: "Büyük tekrar", simge: "✽", tekrar: true,
+    giris: "Bütün derslerden karışık yirmi soru. Bitirince okuma metinlerine geçebilirsiniz." },
+];
+
+// Okuma: her satır "osmanlıca=okunuş" parçalarından oluşur, parçalar " + " ile ayrılır
+const METINLER = [
+  { ad: "Mektepte", tur: "Kolay, ders için yazıldı", satir: [
+    "بو=Bu + بر=bir + كتابدر.=kitaptır.",
+    "كتاب=Kitap + ماصه‌نڭ=masanın + اوستنده‌در.=üstündedir.",
+    "علی=Ali + مكتبه=mektebe + گیدر.=gider.",
+    "معلم=Muallim + درس=ders + ویرر.=verir.",
+    "چوجقلر=Çocuklar + اوقور=okur, + یازار.=yazar."],
+    bugun: "Masanın üstünde bir kitap vardır. Ali okula gider, öğretmen ders verir, çocuklar okuyup yazar." },
+  { ad: "Atasözleri", tur: "Kolay, dört atasözü", satir: [
+    "طاملایه=Damlaya + طاملایه=damlaya + گول=göl + اولور.=olur.",
+    "صاقلا=Sakla + صمانی،=samanı, + گلیر=gelir + زمانی.=zamanı.",
+    "آغاج=Ağaç + یاش=yaş + ایكن=iken + اگیلیر.=eğilir.",
+    "بر=Bir + الڭ=elin + نه‌سی=nesi + وار،=var, + ایكی=iki + الڭ=elin + سسی=sesi + وار.=var."],
+    bugun: "damla kelimesinin طامله yazıldığına dikkat edin: kalın kelimede ط, bugün d okunuyor." },
+  { ad: "Ya tutarsa", tur: "Orta, Nasreddin Hoca fıkrası", satir: [
+    "خواجه=Hoca + گوله=göle + یوغورت=yoğurt + چالیور.=çalıyor.",
+    "صورمشلر:=Sormuşlar: + نه=Ne + یاپیورسڭ=yapıyorsun + خواجه؟=Hoca?",
+    "گوله=Göle + مایه=maya + چالیورم،=çalıyorum, + دیمش.=demiş.",
+    "گول=Göl + مایه=maya + طوتارمی؟=tutar mı?",
+    "یا=Ya + طوتارسه!=tutarsa!"],
+    bugun: "mı, mi soru eki eskiden kelimeye bitişik yazılırdı: طوتارمی." },
+  { ad: "İlim ilim bilmektir", tur: "Orta, Yunus Emre", satir: [
+    "علم=İlim + علم=ilim + بیلمكدر=bilmektir",
+    "علم=İlim + كندین=kendin + بیلمكدر=bilmektir",
+    "سن=Sen + كندیڭی=kendini + بیلمزسڭ=bilmezsin",
+    "یا=Ya + نیجه=nice + اوقومقدر=okumaktır"],
+    bugun: "İlim, ilmin ne olduğunu bilmek, yani insanın kendini bilmesidir. Kendini bilmiyorsan bu nasıl okumaktır?" },
+  { ad: "Bir nefes sıhhat", tur: "Zor, Muhibbî (Kanunî Sultan Süleyman)", satir: [
+    "خلق=Halk + ایچنده=içinde + معتبر=muteber + بر=bir + نسنه=nesne + یوق=yok + دولت=devlet + گبی=gibi",
+    "اولمایه=Olmaya + دولت=devlet + جهانده=cihanda + بر=bir + نفس=nefes + صحت=sıhhat + گبی=gibi"],
+    bugun: "Halkın gözünde iktidar kadar değerli bir şey yok; oysa dünyada bir nefeslik sağlık gibi mutluluk olmaz. İlk dizede devlet iktidar, ikincisinde mutluluk anlamındadır." },
+  { ad: "Aşk imiş", tur: "Zor, Fuzûlî", satir: [
+    "عشق=Aşk + ایمش=imiş + هر=her + نه=ne + وار=var + عالمده=âlemde",
+    "علم=İlm + بر=bir + قیل=kîl + و=ü + قال=kâl + ایمش=imiş + آنجق=ancak"],
+    bugun: "Dünyada ne varsa aşktan ibaretmiş; ilim ise yalnızca bir dedikoduymuş. kîl ü kâl, “dedi ki, denildi ki” demektir; ü bağlacı و ile yazılır." },
+  { ad: "İstiklâl Marşı", tur: "Zor, Mehmed Âkif, ilk iki dize", satir: [
+    "قورقما،=Korkma, + سونمز=sönmez + بو=bu + شفقلرده=şafaklarda + یوزن=yüzen + آل=al + سنجاق؛=sancak;",
+    "سونمه‌دن=Sönmeden + یوردمڭ=yurdumun + اوستنده=üstünde + توتن=tüten + اڭ=en + صوڭ=son + اوجاق.=ocak."],
+    bugun: "Marş 1921'de bu harflerle yayımlandı. اڭ (en) ile صوڭ (son) sondaki geniz n'sini gösterir." },
+];
