@@ -29,37 +29,9 @@
   const hiz = x => x < 10 ? x.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) : sayi(x);
   const duyur = t => { $('duyuru').textContent = t; };
 
-  // ---- Ses: dosya yok, tarayıcıda üretiliyor ----
-  let ac;
-  const ton = (f0, f1, sure, tip = 'triangle', guc = .12, bekle = 0) => {
-    if (!S.ses || !ac) return;
-    try {
-      const t = ac.currentTime + bekle, o = ac.createOscillator(), g = ac.createGain();
-      o.type = tip;
-      o.frequency.setValueAtTime(f0, t);
-      o.frequency.exponentialRampToValueAtTime(f1, t + sure);
-      g.gain.setValueAtTime(guc, t);
-      g.gain.exponentialRampToValueAtTime(.001, t + sure);
-      o.connect(g).connect(ac.destination);
-      o.start(t); o.stop(t + sure);
-    } catch { }
-  };
-  // Tarayıcılar sesi ancak ilk dokunuştan sonra açar
-  addEventListener('pointerdown', () => {
-    try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch { }
-  }, true);
-  const GAM = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568];
-  const SES = {
-    birles: k => { const f = GAM[Math.min(k, GAM.length) - 1]; ton(f / 2, f, .12); ton(f, f * 1.5, .22, 'sine', .12, .08); },
-    al: () => ton(520, 760, .1),
-    para: () => { ton(900, 910, .08, 'sine'); ton(1350, 1360, .14, 'sine', .1, .07); },
-    tur: () => ton(1500, 1700, .05, 'sine', .025),
-    kutu: () => { ton(180, 90, .1, 'square', .05); ton(700, 1200, .16, 'triangle', .1, .06); },
-    turbo: () => { ton(120, 900, .5, 'sawtooth', .05); ton(240, 1400, .5, 'triangle', .08); },
-    tik: () => ton(1100, 900, .03, 'square', .03),
-    olmaz: () => ton(190, 130, .16, 'square', .05),
-    yeni: () => [523, 659, 784, 1047].forEach((f, i) => ton(f, f * 1.01, .28, 'triangle', .13, i * .11))
-  };
+  // ---- Ses ----
+  const SES = Ses;
+  SES.ayar.efekt = S.ses; SES.ayar.muzik = S.muzik;
   const titret = ms => { try { navigator.vibrate?.(ms); } catch { } };
 
   // ---- Park yerleri ----
@@ -133,6 +105,7 @@
     }
     const bitti = M.gorevBitti(S), iz = `${S.gorevNo}:${bitti}`;
     if (gorevDurum !== iz) {
+      if (gorevDurum && bitti) SES.gorev();
       gorevDurum = iz;
       $('gorev').classList.toggle('hazir', bitti);
       $('gorevAd').textContent = bitti ? 'Görev tamam! Çarkı çevir' : 'Görev: ' + gorevYazi();
@@ -147,6 +120,7 @@
     $('btnTurbo').classList.toggle('hazir', S.turbo >= 1 && !t);
     yaz2($('btnTurbo').lastElementChild, t ? Math.ceil(t) + ' sn' : 'Turbo');
     $('turboBar').style.transform = `scaleX(${t ? t / M.AYAR.turboSure : S.turbo})`;
+    if ($('saha').classList.contains('turbo') && !t) SES.turboBitti();
     $('saha').classList.toggle('turbo', t > 0);
   };
   const yaz2 = (el, t) => { if (el.textContent !== t) el.textContent = t; };
@@ -194,7 +168,9 @@
   const belir = i => { if (!azHareket.matches) yerler[i].querySelector('.ucak')?.animate([{ transform: 'scale(.2)' }, { transform: 'scale(1.18)', offset: .6 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' }); };
   const PARASUT = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#16304a" stroke-width="5"/>' + [0, 90, 180, 270].map(a => `<path d="M50 50V6A44 44 0 0181.100 18.900Z" fill="#e23b3b" transform="rotate(${a} 50 50)"/>`).join('') + '<circle cx="50" cy="50" r="7" fill="#16304a"/></svg>';
   const kutuInsin = i => {
-    if (i < 0 || azHareket.matches) return;
+    if (i < 0) return;
+    SES.kutuIndi();
+    if ( azHareket.matches) return;
     const [x, y, w] = orta(yerler[i]), p = kat(gecici('', x - w * .7, y - w * .7));
     p.style.cssText += `;position:absolute;width:${w * 1.4}px`;
     p.innerHTML = PARASUT;
@@ -252,14 +228,14 @@
     if (!sonuc) return;
     secili = -1;
     ciz();
-    if (sonuc !== 'birles') { ton(260, 210, .07); return; }
+    if (sonuc !== 'birles') { SES.birak(); return; }
     elGizle();
     const n = S.hucre[b], simdi = performance.now(), [x, y] = orta(yerler[b]);
     kombo = simdi - komboZaman < M.AYAR.komboSure * 1000 ? kombo + 1 : 1;
     komboZaman = simdi;
     M.gorevIlerle(S, 'kombo', kombo);
     M.turboDoldur(S, kombo);
-    patla(b, Math.min(kombo, 6)); titret(15); SES.birles(kombo);
+    patla(b, Math.min(kombo, 6)); titret(15); SES.birles(kombo, n);
     duyur(`${U.BILGI[n].ad} oldu`);
     if (kombo > 1) {
       const p = M.komboPara(S, kombo);
@@ -287,14 +263,14 @@
   const kutuyaDokun = i => {
     const altin = S.kutu[i] === 2;
     if (!M.kutuAc(S, i)) return;
-    SES.kutu(); titret(10); kutuAcildi(i);
-    if (altin) { const [x, y, w] = orta(yerler[i]); konfeti(x, y, 22, w * 1.5); puan(x, y - 10, U.BILGI[S.hucre[i]].kisa + '!'); SES.yeni(); }
+    SES.kutuAc(); titret(10); kutuAcildi(i);
+    if (altin) { const [x, y, w] = orta(yerler[i]); konfeti(x, y, 22, w * 1.5); puan(x, y - 10, U.BILGI[S.hucre[i]].kisa + '!'); SES.altin(); }
     kaydet();
   };
   const satisYap = (i, x, y) => {
     puan(x, y, '+' + sayi(M.sat(S, i)));
     akceler(x, y, 6);
-    SES.para(); ciz(); kaydet();
+    SES.sat(); ciz(); kaydet();
   };
   const al = (n, el) => {
     const i = M.satinAl(S, n);
@@ -331,7 +307,7 @@
     const { i } = surukle, el = yerler[i], w = el.offsetWidth;
     if (!surukle.basladi) {
       if (Math.hypot(e.clientX - surukle.x, e.clientY - surukle.y) < 7) return;
-      surukle.basladi = true; secili = -1;
+      surukle.basladi = true; secili = -1; SES.tut();
       $('ustKat').insertAdjacentHTML('beforeend', ucakHTML(S.hucre[i]));
       surukle.hayalet = $('ustKat').lastElementChild;
       surukle.hayalet.style.width = surukle.hayalet.style.height = w * 1.2 + 'px';
@@ -361,7 +337,7 @@
   const dokun = i => {
     if (S.kutu[i]) kutuyaDokun(i);
     else if (secili >= 0 && secili !== i) oyna(secili, i);
-    else secili = secili === i || !S.hucre[i] ? -1 : i;
+    else { secili = secili === i || !S.hucre[i] ? -1 : i; if (secili >= 0) SES.tut(); }
     isaretle();
   };
   $('tahta').addEventListener('click', e => {
@@ -417,6 +393,10 @@
         return `<div class="satir"><div class="resim">${U.resim(n)}</div><div><h3>${b.ad}</h3><p>${b.tur}, kanat ${b.kanat}, ${b.yil}</p><p>${b.not}</p><p>Seviye ${n}, saniyede ${hiz(M.ucakGeliri(S, n))}</p></div>` +
           (satilik ? `<button data-al="${n}" ${S.para < f || dolu ? 'disabled' : ''}>${sayi(f)}<small>${dolu ? 'Yer yok' : 'Satın al'}</small></button>` : '') + '</div>';
       }).join('');
+    } else if (acikPanel === 'ses') {
+      $('panelBaslik').textContent = 'Ses';
+      $('panelIcerik').innerHTML = [['muzik', 'Müzik', 'Arka planda çalan neşeli ezgi'], ['ses', 'Efektler', 'Uçaklar, kutular, paralar ve düğmeler']].map(([k, ad, a]) =>
+        `<div class="satir iki"><div><h3 id="ad-${k}">${ad}</h3><p>${a}</p></div><button class="anahtar" role="switch" data-ses="${k}" aria-checked="${S[k]}" aria-labelledby="ad-${k}"></button></div>`).join('');
     } else {
       $('panelBaslik').textContent = 'Geliştir';
       $('panelIcerik').innerHTML = Object.keys(M.YUKSELTME).map(k => {
@@ -433,8 +413,9 @@
     panel.querySelectorAll('[data-al]').forEach(b => { b.disabled = dolu || S.para < M.fiyat(S, +b.dataset.al); yaz2(b.lastChild, dolu ? 'Yer yok' : 'Satın al'); });
     panel.querySelectorAll('[data-yuk]').forEach(b => { const f = M.yukFiyati(S, b.dataset.yuk); b.disabled = f === null || M.yukKilitli(S, b.dataset.yuk) || S.para < f; });
   };
-  const panelAc = ad => { surukleBitir(); acikPanel = ad; sifirOnay = false; panelCiz(); panel.showModal(); $('panelIcerik').scrollTop = 0; };
+  const panelAc = ad => { SES.tikla(); surukleBitir(); acikPanel = ad; sifirOnay = false; panelCiz(); panel.showModal(); $('panelIcerik').scrollTop = 0; };
   panel.addEventListener('click', e => { if (e.target === panel) panel.close(); });
+  panel.addEventListener('close', () => SES.kapat());
   $('panelKapat').onclick = () => panel.close();
   $('btnKoleksiyon').onclick = () => panelAc('koleksiyon');
   $('btnGelistir').onclick = () => panelAc('gelistir');
@@ -444,8 +425,15 @@
     if (!b) return;
     if (b.id === 'sifirla') {
       if (!sifirOnay) { sifirOnay = true; panelCiz(); $('sifirla').focus(); return; }
-      S = { ...M.yeni(), ses: S.ses };
+      S = { ...M.yeni(), ses: S.ses, muzik: S.muzik };
       secili = -1; kombo = 0; panel.close(); ciz(); kaydet(); elGizle(); elGoster();
+      return;
+    }
+    if (b.dataset.ses) {
+      const k = b.dataset.ses;
+      S[k] = !S[k]; b.setAttribute('aria-checked', S[k]);
+      if (k === 'ses') SES.ayar.efekt = S.ses; else SES.muzikAc(S.muzik);
+      SES.tikla(); sesYaz(); kaydet();
       return;
     }
     const { al: n, yuk: k } = b.dataset;
@@ -465,7 +453,7 @@
   const sahne = n => `<div class="sahne"><span class="isin"></span>${golgeli(n)}</div>`;
   const yeniUcak = (n, odul) => {
     const b = U.BILGI[n], son = n === M.AYAR.enUst, acilan = M.acikHucre(S) - M.acikHucre({ enIyi: n - 1 });
-    SES.yeni(); titret([20, 40, 30]);
+    SES.fanfar(); titret([20, 40, 30]);
     kartAc(`${sahne(n)}<div class="govde"><h2 id="kartBaslik">${b.ad}</h2><p class="kucuk">${b.tur}, kanat ${b.kanat}, ${b.yil}</p><p>${b.not}</p>` +
       (son ? '<p><strong>Tebrikler, filonun tamamını topladın!</strong> İstediğin kadar oynamaya devam edebilirsin.</p>' : '') +
       `<p class="odul">+${sayi(odul)} ödül${acilan ? `, +${acilan} park yeri` : ''}</p><button class="genis">Harika!</button></div>`, () => { akceler(innerWidth / 2, innerHeight / 2, 8); SES.para(); });
@@ -478,7 +466,8 @@
 
   // ---- Şans çarkı ----
   $('gorev').onclick = () => {
-    if (!M.gorevBitti(S)) { salla($('gorev')); return; }
+    if (!M.gorevBitti(S)) { SES.olmaz(); salla($('gorev')); return; }
+    SES.tikla();
     const renk = ['#e23b3b', '#ffcf1f', '#1f8fe0', '#ffffff'], yazi = o => o.sn ? sayi(M.carkPara(S, o.sn)) : o.kutu ? 'Altın kutu' : o.turbo ? 'Turbo' : 'Uçak';
     const dilim = M.CARK.map((o, i) => `<g transform="rotate(${i * 45})"><path d="M0 0L-53.600 -129.300A140 140 0 0153.600 -129.300Z" fill="${renk[i % 4]}" stroke="#16304a" stroke-width="4"/><text transform="translate(0 -84) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="800" fill="${i % 2 ? '#16304a' : '#fff'}">${yazi(o)}</text></g>`).join('');
     const yazilar = M.CARK.map(yazi);
@@ -487,6 +476,7 @@
     b.onclick = () => {
       const k = M.carkCevir(S);
       if (k < 0) return;
+      SES.tikla();
       b.disabled = true; donuyor = true;
       const aci = 360 * 5 - k * 45 + (Math.random() - .5) * 30, an = $('carkDon').animate([{ transform: 'rotate(0)' }, { transform: `rotate(${aci}deg)` }], { duration: azHareket.matches ? 1 : 3600, easing: 'cubic-bezier(.12,.75,.15,1)', fill: 'forwards' });
       if (!azHareket.matches) for (let t = 60, ara = 70; t < 3300; t += ara, ara *= 1.13) setTimeout(SES.tik, t);
@@ -495,7 +485,7 @@
         donuyor = false;
         $('carkYazi').innerHTML = `<b class="odul">${o.sn ? '+' + yazilar[k] : o.turbo ? 'Turbo kazandın!' : yazilar[k] + ' geliyor!'}</b>`;
         duyur($('carkYazi').textContent);
-        SES.yeni(); titret(40);
+        SES.odul(); titret(40);
         const r = kart.getBoundingClientRect();
         konfeti(r.width / 2, r.height * .35, 36, 190);
         b.disabled = false; b.textContent = 'Al'; b.focus();
@@ -508,8 +498,8 @@
   kart.addEventListener('cancel', e => { if (donuyor) e.preventDefault(); });
   kart.addEventListener('click', e => { if (e.target === kart && !donuyor) kart.close(); });
 
-  $('btnSes').onclick = () => { S.ses = !S.ses; sesYaz(); if (S.ses) SES.al(); kaydet(); };
-  const sesYaz = () => $('btnSes').setAttribute('aria-pressed', S.ses);
+  $('btnSes').onclick = () => panelAc('ses');
+  const sesYaz = () => { $('btnSes').classList.toggle('sessiz', !S.ses && !S.muzik); };
 
   // ---- Zaman ----
   const donus = sn => { // uzakta geçen süre

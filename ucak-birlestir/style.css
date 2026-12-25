@@ -21,7 +21,7 @@ header{background:linear-gradient(#2f8bf2,var(--mavi));color:#fff;border-radius:
 .kare{width:46px;height:44px;flex:none;border-radius:14px;background:#fff;color:var(--mavi);display:grid;place-items:center;box-shadow:0 4px 0 #0d3f8a}
 .kare svg{width:27px}
 .kare:active,.dugmeler button:active,.genis:active{transform:translateY(3px);box-shadow:none}
-#btnSes[aria-pressed=true] .kapali,#btnSes[aria-pressed=false] .dalga{display:none}
+#btnSes:not(.sessiz) .kapali,#btnSes.sessiz .dalga{display:none}
 /* Sıradaki uçağa ne kadar kaldı */
 .yol{display:flex;align-items:center;margin-top:7px}
 .yol b{width:28px;height:28px;border-radius:50%;background:var(--sari);color:var(--murekkep);font-weight:800;font-size:16px;line-height:29px;text-align:center;z-index:1;flex:none}
@@ -148,3 +148,7 @@ dialog::backdrop{background:#0b2a52b8}
 .cark .ok{position:absolute;left:50%;top:8px;width:38px;margin-left:-19px;z-index:1}
 @media(max-height:640px){.yol{margin-top:4px}.para strong{font-size:29px}.para svg{width:36px}#btnAl{min-height:54px}#gorev{min-height:44px}footer{padding-top:9px}.dugmeler{gap:9px}}
 @media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition:none!important}#ucus{display:none}}
+.satir .anahtar{width:76px;min-width:76px;min-height:44px;border-radius:22px;background:#a9b8c5;box-shadow:inset 0 3px 0 #8b9cab;position:relative;padding:0}
+.anahtar::after{content:"";position:absolute;left:5px;top:5px;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 0 #0003;transition:transform .15s}
+.anahtar[aria-checked=true]{background:#46a81f;box-shadow:inset 0 3px 0 #35840f}
+.anahtar[aria-checked=true]::after{transform:translateX(32px)}

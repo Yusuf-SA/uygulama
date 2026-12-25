@@ -31,7 +31,7 @@ globalThis.Mantik = (() => {
     hucre: [1, 1, ...Array(AYAR.hucre - 2).fill(0)],
     para: 150, enIyi: 1, alinan: Array(AYAR.enUst + 1).fill(0),
     yuk: { hiz: 0, sinif: 0, gelir: 0 },
-    teslim: 0, zaman: Date.now(), ses: true, birlesme: 0, bitti: false,
+    teslim: 0, zaman: Date.now(), ses: true, muzik: true, birlesme: 0, bitti: false,
     kutu: Array(AYAR.hucre).fill(0),      // 0 açık, 1 kutu, 2 altın kutu
     kutuYas: Array(AYAR.hucre).fill(0),
     faz: Array.from({ length: AYAR.hucre }, (_, i) => (i * .37) % 1), // uçağın turdaki yeri, 0-1
@@ -188,7 +188,7 @@ globalThis.Mantik = (() => {
     for (const k in s.yuk) s.yuk[k] = Math.floor(say(o.yuk?.[k], 0, YUKSELTME[k].enCok));
     s.para = say(o.para, 0); s.teslim = say(o.teslim, 0); s.birlesme = say(o.birlesme, 0);
     s.enIyi = Math.max(1, Math.floor(say(o.enIyi, 1, AYAR.enUst)), ...s.hucre);
-    s.zaman = say(o.zaman, Date.now()); s.ses = o.ses !== false; s.bitti = !!o.bitti;
+    s.zaman = say(o.zaman, Date.now()); s.ses = o.ses !== false; s.muzik = typeof o.muzik === 'boolean' ? o.muzik : s.ses; s.bitti = !!o.bitti;
     // Sonradan eklenen alanlar: eski kayıtlarda yoktur, kutular açılmış sayılır
     s.turbo = say(o.turbo, 0, 1);
     s.gorevNo = Math.floor(say(o.gorevNo, 0));
