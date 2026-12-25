@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>All Tomorrows vitrini</title>
+<meta name="claude:search" content="C. M. Kösemen'in All Tomorrows kitabındaki insan sonrası türlerin üç boyutlu vitrini. Yıldız İnsanı, Qu, Koloniler, Titan, Mantelop, Pterosapien, Gravital ve Asteromorf parmakla döndürülür, yakınlaştırılır, bir düğmeyle canlanır. Gözler izleyeni takip eder. Sesli, tam ekran, telefona göre yapılmış hayran çalışması.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1420">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fanwood+Text&family=Mukta:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/uygulama.css">
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="zemin" aria-hidden="true"><i></i><i></i></div>
+
+<canvas id="sahne" tabindex="0" role="img" aria-describedby="ipucu"></canvas>
+
+<header>
+  <h1 id="ad">All Tomorrows</h1>
+  <p id="kaynak"></p>
+</header>
+
+<button id="ses" type="button" class="yuvarlak"></button>
+
+<p id="durum" role="status">Canlı yükleniyor…</p>
+
+<footer>
+  <p id="not" aria-live="polite"></p>
+  <p id="ipucu"></p>
+  <div id="dugmeler">
+    <button id="don" type="button" class="yuvarlak"></button>
+    <button id="eylem" type="button" hidden></button>
+    <button id="basa" type="button" class="yuvarlak" aria-label="Görünümü sıfırla">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+  </div>
+  <nav id="liste" aria-label="Türler" hidden></nav>
+</footer>
+
+<script type="module" src="js/uygulama.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+/* Her tür kendi gökyüzünü --zemin ve --zemin2 ile verir (bkz. js/modeller/). */
+:root{color-scheme:dark;--ink:#fbf3e6;--soluk:#e3d8ca;--vurgu:#fbf3e6;--vurgu-ink:#211820;
+  --ust:env(safe-area-inset-top,0px);--alt:env(safe-area-inset-bottom,0px);
+  --yan:max(20px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#1a1420;color:var(--ink);font:16px/1.45 Mukta,system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#zemin,#zemin i,#sahne{position:fixed;inset:0;width:100%;height:100%}
+#zemin i{transition:opacity 1.6s ease}
+#zemin i:first-child{background:var(--zemin)}
+#zemin i:last-child{background:var(--zemin2);opacity:0}
+.etkin #zemin i:last-child{opacity:1}
+#sahne{touch-action:none;cursor:grab;outline:none}
+#sahne:active{cursor:grabbing}
+#sahne:focus-visible{box-shadow:inset 0 0 0 3px var(--vurgu)}
+
+header{position:fixed;inset:calc(var(--ust) + clamp(16px,3.4vh,40px)) 64px auto var(--yan);pointer-events:none;transition:opacity .4s}
+h1{margin:0;font:400 clamp(40px,11.6vw,68px)/.98 "Fanwood Text",Georgia,serif;text-wrap:balance}
+#kaynak{margin:6px 0 0;color:var(--soluk);font-size:17px}
+#ses{position:fixed;top:calc(var(--ust) + clamp(16px,3.4vh,40px));right:max(14px,env(safe-area-inset-right,0px));width:44px;min-height:44px}
+#durum{position:fixed;inset:46% var(--yan) auto;text-align:center;margin:0}
+#durum:empty{display:none}
+
+footer{position:fixed;inset:auto 0 calc(var(--alt) + clamp(8px,1.6vh,20px));display:grid;gap:14px;justify-items:center;pointer-events:none}
+footer p{margin:0 var(--yan);max-width:44ch;text-align:center;grid-area:1/1;align-self:end;text-wrap:balance;transition:opacity .6s}
+#not{font:400 20px/1.3 "Fanwood Text",Georgia,serif;opacity:0}
+.etkin #not{opacity:1}
+.etkin #ipucu,.yakin header,.yakin #not,.yakin #ipucu{opacity:0}
+#dugmeler{display:flex;gap:14px;align-items:center;pointer-events:auto}
+button{font:600 17px/1 Mukta,system-ui,sans-serif;border:0;cursor:pointer;color:var(--ink);min-height:52px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#eylem{background:var(--vurgu);color:var(--vurgu-ink);border-radius:26px;padding:2px 28px 0;min-width:176px}
+#eylem:active,.yuvarlak:active{transform:scale(.96)}
+.yuvarlak{width:52px;border-radius:50%;background:rgb(0 0 0/.3);display:grid;place-items:center;padding:0}
+.yuvarlak svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#liste{display:flex;gap:2px;max-width:100%;padding:4px var(--yan);overflow-x:auto;scrollbar-width:none;pointer-events:auto;position:relative}
+#liste::-webkit-scrollbar{display:none}
+#liste button{flex:none;width:86px;display:grid;justify-items:center;gap:6px;padding:4px 0;background:none;font:400 14px/1.1 Mukta,system-ui,sans-serif;color:var(--soluk)}
+#liste button:focus-visible{outline-offset:-3px}
+#liste img{display:block;width:56px;height:56px;border-radius:50%;background:rgb(0 0 0/.25);box-shadow:0 0 0 0 var(--ink);transition:box-shadow .3s;object-fit:cover}
+#liste [aria-current]{color:var(--ink);font-weight:600}
+#liste [aria-current] img{box-shadow:0 0 0 3px var(--ink)}
+[hidden]{display:none!important}
+
+/* Yatay tutulan telefon: başlık solda, düğmeler sağda, model ortada */
+@media(max-height:520px) and (orientation:landscape){
+  header{right:62%}h1{font-size:36px}
+  footer{left:62%;gap:8px}footer p{margin:0 12px;font-size:14px}#not{font-size:17px}
+  #dugmeler{gap:10px}#eylem{min-width:0;padding:2px 16px 0}#liste img{width:44px;height:44px}#liste button{width:72px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
