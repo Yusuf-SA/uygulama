@@ -35,7 +35,7 @@ export function insan(s, a = {}) {
     });
   });
   if (o.kafa) { s.icinde({ konum: o.bas, olcek: o.kafaBoy, donme: o.kafaDon }, () => s.varsay({ kemik: 'bas', renk: o.yuzRenk || o.ten }, () => { o.kafaOnce?.(s); if (typeof o.kafa === 'function') o.kafa(s); else yuz(s, o.kafa); o.kafaSonra?.(s); }));
-    s.sik.push({ konum: [o.bas[0], o.bas[1], o.bas[2] + o.kafaBoy * .35], r: o.kafaBoy * 1.05, hucre: o.kafaBoy * .058 }); }
+    s.sik.push({ konum: s.nokta([o.bas[0], o.bas[1], o.bas[2] + o.kafaBoy * .35]), r: o.kafaBoy * 1.05 * s.d.olcek, hucre: o.kafaBoy * .058 * s.d.olcek }); }
 }
 // Bele sarılı kumaş: üstten alta genişleyen, kıvrımlı etek
 export function etek(s, { ust, alt, r0, r1, renk, kemik = 'kok', yas = .8, kat = 9 }) {

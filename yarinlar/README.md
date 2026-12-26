@@ -1,6 +1,6 @@
 # All Tomorrows vitrini
 
-C. M. Kösemen'in *All Tomorrows* kitabındaki insan sonrası türler, telefonda parmakla döndürülen canlı 3D modeller olarak. 26 tür, dört dönem.
+C. M. Kösemen'in *All Tomorrows* kitabındaki insan sonrası türler, telefonda parmakla döndürülen canlı 3D modeller olarak. 31 tür, dört dönem.
 `modeller` klasöründeki model vitrininin kardeşi; görüntüleyicinin temeli oradan alındı.
 
 - **Çalıştırma:** `yarinlar` klasöründe `python3 -m http.server` yaz, `http://localhost:8000` adresini aç.
@@ -11,7 +11,7 @@ C. M. Kösemen'in *All Tomorrows* kitabındaki insan sonrası türler, telefonda
 | --- | --- |
 | `araclar/` | Yontu aracı, ortak yüz, türlerin tarifleri |
 | `veri/` | Araçtan çıkan iskeletli ağlar |
-| `js/modeller/` | Her türün hareketi, sesi, gökyüzü; sonradan eklenen 18 tür `digerleri.js` içinde |
+| `js/modeller/` | Her türün hareketi, sesi, gökyüzü; sonradan eklenen 23 tür `digerleri.js` içinde |
 | `kucuk/` | Seçim çubuğu ve kataloğun küçük resimleri |
 | `js/beden.js` | Ağı yükler; deri, göz, kanat zarı, ince kıllar |
 
@@ -25,7 +25,7 @@ C. M. Kösemen'in *All Tomorrows* kitabındaki insan sonrası türler, telefonda
 
 ## Hız
 
-- **Ağlar** farkları yazılıp sıkıştırılır (tür başına 80-290 KB), arka iş parçacığında açılır (`js/ac.js`, Safari 16.4 ve sonrası). Açılan türün komşuları boş vakitte indirilir.
+- **Ağlar** farkları yazılıp sıkıştırılır (tür başına 80-390 KB), arka iş parçacığında açılır (`js/ac.js`, Safari 16.4 ve sonrası). Açılan türün komşuları boş vakitte indirilir.
 - **Stüdyo yansıması** önceden hesaplıdır: `araclar/studyo-oda.js` değişirse `node araclar/studyo.mjs <klasör>` çalıştır, `veri/studyo.json` yenilenir.
 - **three.js** kullanılan parçalara indirilmiştir: kodda yeni bir `THREE.` adı kullanırsan `node araclar/uc.mjs <klasör>` çalıştır, yoksa ad tanımsız kalır. `<klasör>`, içinde `npm i three@0.184.0 esbuild` yapılmış boş bir klasördür.
 - **Çözünürlük** cihaza uyar: kareler gecikirse adım adım iner, gölge iki karede bir yenilenir (`js/uygulama.js`, `uyumla`).
