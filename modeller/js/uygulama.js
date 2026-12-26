@@ -109,7 +109,7 @@ function basla() {
         r.sec(i);
         [...$('renkler').children].forEach((d, j) => d.setAttribute('aria-pressed', j === i));
         kok.style.setProperty('--zemin2', model.zemin2);
-        if (!acik) eylemVer(true, true); // rengi görmek için kılıç açılır
+        if (!acik && model.eylem && !r.acmasin) eylemVer(true, true); // rengi görmek için kılıç açılır
         ciz = true;
       };
       return b;

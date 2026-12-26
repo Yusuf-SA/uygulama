@@ -257,4 +257,45 @@ export function birKez({ sure, uygula, eylemKapat }) {
     },
   };
 }
-export const yumus = (a, b, x) => THREE.MathUtils.smoothstep(x, a, b);
+// a'dan b'ye 0'dan 1'e yumuşak geçiş; a > b ise azalan x'te artar
+export const yumus = (a, b, x) => a < b ? THREE.MathUtils.smoothstep(x, a, b) : 1 - THREE.MathUtils.smoothstep(x, b, a);
+
+// Kask ve maske başı: W(y), D(y) yarı genişlik ve derinlik; p kesitin köşeliliği. z(x, y) ön yüzeyin derinliği
+export function kafa({ W, D, p = 2.2, alt, ust, en = 96, boy = 72 }) {
+  const us = (t, k) => Math.sign(t) * Math.abs(t) ** k, g = new THREE.PlaneGeometry(1, 1, en, boy), yer = g.attributes.position, u = g.attributes.uv;
+  for (let i = 0; i < yer.count; i++) {
+    const a = (u.getX(i) * 2 - 1) * Math.PI, y = alt + (ust - alt) * Math.sin(u.getY(i) * Math.PI / 2);
+    yer.setXYZ(i, us(Math.sin(a), 2 / p) * W(y), y, us(Math.cos(a), 2 / p) * D(y));
+  }
+  g.computeVertexNormals();
+  // Arkadaki ek yerinde normaller birleşsin
+  const n = g.attributes.normal, s = en + 1;
+  for (let j = 0; j <= boy; j++) { const a = j * s, b = a + en, v = new THREE.Vector3(n.getX(a) + n.getX(b), n.getY(a) + n.getY(b), n.getZ(a) + n.getZ(b)).normalize(); n.setXYZ(a, v.x, v.y, v.z); n.setXYZ(b, v.x, v.y, v.z); }
+  return { geo: g, z: (x, y) => D(y) * Math.max(0, 1 - Math.abs(x / W(y)) ** p) ** (1 / p) };
+}
+// Yüzeye oturan yama: `dis` kenar noktaları [x, y], z(x, y) altındaki yüzey, sis yüzeyden yükseklik, kubbe ortadaki şişkinlik
+export function yama(dis, z, { sis = 0.01, kubbe = 0, halka = 10, egri = true } = {}) {
+  let v = dis.map(([x, y]) => new THREE.Vector2(x, y));
+  if (egri) v = new THREE.SplineCurve([...v, v[0]]).getPoints(v.length * 7).slice(0, -1);
+  if (THREE.ShapeUtils.area(v) < 0) v.reverse();
+  const n = v.length, m = v.reduce((t, a) => t.add(a), new THREE.Vector2()).divideScalar(n), kutu = new THREE.Box2().setFromPoints(v), b = kutu.getSize(new THREE.Vector2()), yer = [], uv = [], yuz = [];
+  const nokta = (x, y, k) => { yer.push(x, y, z(x, y) + sis + kubbe * (1 - k * k)); uv.push((x - kutu.min.x) / b.x, (y - kutu.min.y) / b.y); };
+  nokta(m.x, m.y, 0);
+  for (let h = 1; h <= halka; h++) for (let i = 0; i < n; i++) {
+    const k = h / halka; nokta(m.x + (v[i].x - m.x) * k, m.y + (v[i].y - m.y) * k, k);
+    const a = 1 + (h - 1) * n + i, c = 1 + (h - 1) * n + (i + 1) % n;
+    if (h === 1) yuz.push(0, a, c); else yuz.push(a - n, a, c, a - n, c, c - n);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(yer, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(yuz);
+  g.computeVertexNormals();
+  return g;
+}
+// Yüzeye oturan çizgi (panel aralığı, çerçeve)
+export const yuzeyBoru = (nokta, z, r, kapali = false, sis = 0) => {
+  const e = new THREE.SplineCurve([...nokta, ...(kapali ? [nokta[0]] : [])].map(p => new THREE.Vector2(...p))).getPoints(nokta.length * 8);
+  if (kapali) e.pop();
+  return boru(e.map(v => [v.x, v.y, z(v.x, v.y) + sis]), r, e.length * 2, kapali, 8);
+};
+// Yumuşak torna: noktalardan eğri geçer
+export const egriTorna = (nokta, cevre = 72, parca = 48) => new THREE.LatheGeometry(new THREE.SplineCurve(nokta.map(p => new THREE.Vector2(...p))).getPoints(parca), cevre);
