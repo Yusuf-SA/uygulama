@@ -13,6 +13,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Almendra:wght@400;700&family=Caveat+Brush&display=swap">
 <link rel="stylesheet" href="css/uygulama.css">
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
+<link rel="modulepreload" href="js/vendor/three.module.min.js" fetchpriority="low">
+<link rel="modulepreload" href="js/vendor/three.core.min.js" fetchpriority="low">
+<link rel="modulepreload" href="js/uygulama.js" fetchpriority="low">
+<link rel="modulepreload" href="js/isik.js" fetchpriority="low">
+<link rel="modulepreload" href="js/dondur.js" fetchpriority="low">
+<link rel="modulepreload" href="js/ses.js" fetchpriority="low">
+<link rel="modulepreload" href="js/parca.js" fetchpriority="low">
 </head>
 <body>
 <main id="ev">
@@ -22,6 +29,7 @@
 
 <div id="goruntu">
   <div id="zemin" aria-hidden="true"><i></i><i></i></div>
+  <div id="onizleme" aria-hidden="true"><img alt=""><img alt=""></div>
   <canvas id="sahne" tabindex="0" role="img" aria-describedby="ipucu"></canvas>
 
   <button id="geri" type="button" class="yuvarlak" aria-label="Ana ekrana dön">

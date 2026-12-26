@@ -18,11 +18,13 @@ try {
   $('durum').textContent = 'Bu tarayıcı 3D görüntüyü açamadı. Tarayıcını güncelleyip yeniden dene.';
 }
 const g = renderer && basla();
-export const goster = m => g?.goster(m), gizle = () => g?.gizle();
+export const goster = m => g?.goster(m), gizle = () => g?.gizle(), isit = () => g?.isit();
 
 function basla() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.setClearColor(0, 0);
+  // Hata denetimi her programda ekran kartını bekletir; yalnızca geliştirirken açık
+  renderer.debug.checkShaderErrors = location.hostname === 'localhost';
   const sahne = new THREE.Scene();
   sahne.environment = studyoKur(renderer);
   const kamera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
@@ -31,6 +33,31 @@ function basla() {
   const el = new Dondurucu(tuval, () => kok.classList.add('dokunuldu'));
 
   let model = null, acik = false, sira = 0, ciz = true;
+
+  // Gölgelendiricileri ekranı dondurmadan derle. Programlar model kapanınca silinmez, sonraki modeller de kullanır.
+  const tutulan = new WeakSet();
+  async function derle(...nesneler) {
+    const gecici = new THREE.Group();
+    gecici.add(...nesneler.filter(Boolean));
+    await Promise.race([renderer.compileAsync(gecici, kamera, sahne), new Promise(r => setTimeout(r, 5000))]);
+    for (const p of renderer.info.programs) if (p.type !== 'ShaderMaterial' && !tutulan.has(p)) { tutulan.add(p); p.usedTimes++; }
+    gecici.clear();
+  }
+  // Programlar ışık sayısına göre değişir: ışıksız modele sönük bir ışık ver ki hepsi aynı programları paylaşsın
+  const dolgu = new THREE.PointLight('#fff', 0);
+  function isikliMi(...nesneler) {
+    let isikVar = false;
+    for (const n of nesneler) n?.traverse(o => { if (o.isLight) isikVar = true; });
+    return isikVar;
+  }
+  // Modellerin çoğunda geçen malzemeleri önceden derle
+  let isinma = null;
+  const isit = () => isinma ??= (async () => {
+    const d = new THREE.DataTexture(new Uint8Array(4), 1, 1), geo = new THREE.PlaneGeometry(), S = THREE.MeshStandardMaterial, P = THREE.MeshPhysicalMaterial;
+    const m = [new S(), new P({ clearcoat: 1 }), new S({ map: d }), new S({ bumpMap: d }), new S({ map: d, emissiveMap: d }), new P({ clearcoat: 1, transparent: true }), new THREE.MeshBasicMaterial()];
+    await derle(new THREE.PointLight('#fff', 0), ...m.map(x => new THREE.Mesh(geo, x)));
+    m.forEach(x => x.dispose()); geo.dispose(); d.dispose();
+  })();
 
   function kadraj() {
     const en = innerWidth, boy = innerHeight;
@@ -95,35 +122,39 @@ function basla() {
     $('eylem').hidden = $('renkler').hidden = true;
     kaldir();
     renderer.setAnimationLoop(kare);
+    let yeni;
     try {
       const { kur } = await kayit.yukle();
       if (benim !== sira) return;
-      model = kur({
+      yeni = kur({
         renderer, azHareket, ses,
         eylemKapat: () => benim === sira && acik && eylemVer(false),
       });
+      await derle(yeni.nesne, yeni.sahne, isikliMi(yeni.nesne, yeni.sahne) ? null : dolgu);
+      if (benim !== sira) return birak(yeni);
     } catch (hata) {
       console.error(hata);
       if (benim === sira) $('durum').textContent = 'Model yüklenemedi. Bağlantını kontrol edip sayfayı yenile.';
       return;
     }
+    model = yeni;
     pivot.add(model.nesne);
     if (model.sahne) sahne.add(model.sahne);
+    if (!isikliMi(model.nesne, model.sahne)) sahne.add(dolgu);
     kok.style.setProperty('--zemin', model.zemin);
     kok.style.setProperty('--zemin2', model.zemin2 || model.zemin);
     el.durusVer(model.durus);
     kok.classList.remove('dokunuldu');
     $('durum').textContent = '';
+    kok.classList.remove('bekliyor');
     if (model.eylem) { $('eylem').hidden = false; $('not').textContent = model.eylem.not; eylemVer(false); }
     renkleriKur();
     kadraj();
   }
 
   // Ekran kartı belleğini boşalt; telefonda modeller üst üste birikmesin
-  function kaldir() {
-    ses.sustur();
-    if (!model) return;
-    for (const kokNesne of [model.nesne, model.sahne]) {
+  function birak(m) {
+    for (const kokNesne of [m.nesne, m.sahne]) {
       kokNesne?.removeFromParent();
       kokNesne?.traverse(o => {
         o.geometry?.dispose();
@@ -136,6 +167,12 @@ function basla() {
         }
       });
     }
+  }
+  function kaldir() {
+    ses.sustur();
+    if (!model) return;
+    birak(model);
+    dolgu.removeFromParent();
     model = null;
     kok.classList.remove('etkin');
     $('not').textContent = '';
@@ -179,5 +216,5 @@ function basla() {
     kaldir();
     renderer.setAnimationLoop(null);
   }
-  return { goster, gizle };
+  return { goster, gizle, isit };
 }

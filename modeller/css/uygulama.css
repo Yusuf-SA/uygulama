@@ -19,7 +19,15 @@ header{position:fixed;inset:calc(var(--ust) + clamp(18px,4vh,44px)) 52px auto;po
 h1,h2{margin:0;font:400 clamp(36px,10.4vw,60px)/1.05 Almendra,Georgia,serif;text-wrap:balance}
 #kaynak{margin:4px 0 0;color:var(--soluk);font-size:18px}
 #ses{position:fixed;top:calc(var(--ust) + 14px);right:max(12px,env(safe-area-inset-right,0px));width:44px;min-height:44px}
-#durum{position:fixed;inset:46% var(--yan) auto;text-align:center;margin:0}
+/* Model hazırlanırken küçük resmi yerinde durur, model gelince erir */
+#onizleme{position:fixed;inset:0;overflow:hidden;opacity:0;transition:opacity .35s ease;pointer-events:none}
+.bekliyor #onizleme{opacity:1;transition:none}
+#onizleme img{position:absolute;display:block}
+#onizleme img:first-child{inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(60px)}
+#onizleme img:last-child{left:50%;top:50%;width:min(94vw,58vh);transform:translate(-50%,-50%);-webkit-mask:radial-gradient(closest-side,#000 60%,transparent);mask:radial-gradient(closest-side,#000 60%,transparent)}
+#durum{position:fixed;inset:74% var(--yan) auto;text-align:center;margin:0;animation:belir .3s .35s both}
+@keyframes belir{from{opacity:0}}
+.bekliyor #ipucu{opacity:0}
 #durum:empty{display:none}
 
 footer{position:fixed;inset:auto var(--yan) calc(var(--alt) + clamp(16px,3vh,32px));display:grid;gap:16px;justify-items:center;pointer-events:none}

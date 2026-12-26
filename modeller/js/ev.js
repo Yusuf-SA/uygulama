@@ -8,7 +8,7 @@ const kart = (m, genis) => {
   const r = yap('img'), a = yap('a', r, yap('span', m.ad));
   a.href = '#' + m.id;
   if (genis) a.className = 'genis';
-  Object.assign(r, { src: `resim/${m.id}.webp`, alt: '', decoding: 'async' });
+  Object.assign(r, { src: `resim/${m.id}.webp`, alt: '', loading: 'lazy', decoding: 'async' });
   return a;
 };
 // Her dünya kendi başlığı altında; tek eşyası olan dünyada kart geniş durur
@@ -35,6 +35,8 @@ async function yonlen() {
   sonKart = m.id;
   $('ad').textContent = m.ad;
   $('kaynak').textContent = m.kaynak;
+  for (const r of $('onizleme').children) r.src = `resim/${m.id}.webp`;
+  kok.classList.add('bekliyor');
   $('durum').textContent = 'Model yükleniyor…';
   try {
     const g = await yukle();
@@ -47,3 +49,15 @@ async function yonlen() {
 $('geri').onclick = () => { location.hash = ''; };
 addEventListener('hashchange', yonlen);
 yonlen();
+
+// Ana ekrana bakılırken 3D motoru ve model dosyaları boş anlarda sırayla hazırlanır; dokununca beklenmez.
+const bosta = () => new Promise(r => window.requestIdleCallback ? requestIdleCallback(r, { timeout: 2000 }) : setTimeout(r, 150));
+async function onHazirlik() {
+  if (document.readyState !== 'complete') await new Promise(r => addEventListener('load', r, { once: true }));
+  await bosta();
+  if (navigator.connection?.saveData) return;
+  document.fonts?.load('40px "Caveat Brush"', 'ABCĞİŞğışöü').catch(() => {});
+  await (await yukle()).isit();
+  for (const m of MODELLER) { await bosta(); await m.yukle(); }
+}
+onHazirlik().catch(() => {}); // bağlantı koparsa bırak; model seçilince yeniden denenir
