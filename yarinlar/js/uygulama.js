@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TURLER } from './turler.js';
+import { DEVIRLER, TURLER } from './turler.js';
 import { studyoKur } from './isik.js';
 import { Dondurucu } from './dondur.js';
 import { ses } from './ses.js';
@@ -94,7 +94,8 @@ function basla() {
       b.toggleAttribute('aria-current', b.dataset.id === kayit.id);
       if (b.dataset.id === kayit.id) $('liste').scrollTo({ left: b.offsetLeft - ($('liste').clientWidth - b.offsetWidth) / 2, behavior: azHareket ? 'auto' : 'smooth' });
     }
-    $('durum').textContent = 'Model yükleniyor…';
+    document.querySelectorAll('#devirler button').forEach(b => b.toggleAttribute('aria-current', b.dataset.id === kayit.id));
+    $('durum').textContent = 'Canlı yükleniyor…';
     $('eylem').hidden = true;
     kaldir();
     try {
@@ -115,6 +116,19 @@ function basla() {
     $('durum').textContent = '';
     if (model.eylem) { $('eylem').hidden = false; $('not').textContent = model.eylem.not; eylemVer(false); }
     kadraj();
+    komsulariHazirla(kayit);
+  }
+
+  // Boş vakitte en yakındaki türlerden başlayıp hepsini arkadan indir; dokununca beklemesin
+  let hazirlik = 0;
+  async function komsulariHazirla(kayit) {
+    const benim = ++hazirlik, s = TURLER.indexOf(kayit), n = TURLER.length;
+    if (navigator.connection?.saveData) return;
+    for (let i = 1; i <= n / 2; i++) for (const t of new Set([TURLER[(s + i) % n], TURLER[(s - i + n) % n]])) {
+      await new Promise(o => setTimeout(o, 60));
+      if (benim !== hazirlik) return;
+      await Promise.all([t.yukle(), t.veri && bedenYukle(t.veri)]).catch(() => {});
+    }
   }
 
   // Ekran kartı belleğini boşalt; telefonda modeller üst üste birikmesin
@@ -126,7 +140,7 @@ function basla() {
       kokNesne?.traverse(o => {
         o.geometry?.dispose();
         for (const m of [o.material].flat()) {
-          if (!m) continue;
+          if (!m || m.userData.kalici) continue;
           const dokular = [...Object.values(m), ...Object.values(m.uniforms || {}).map(u => u?.value)];
           for (const d of dokular) if (d?.isTexture) d.dispose();
           m.dispose();
@@ -156,12 +170,31 @@ function basla() {
     $('liste').append(...TURLER.map(m => {
       const b = document.createElement('button');
       b.type = 'button'; b.dataset.id = m.id;
-      const r = new Image(); r.src = `kucuk/${m.id}.webp`; r.alt = ''; r.width = r.height = 56;
+      const r = new Image(); r.src = `kucuk/${m.id}.webp`; r.alt = ''; r.loading = 'lazy'; r.width = r.height = 56;
       b.append(r, m.kisa || m.ad);
       b.onclick = () => { location.hash = m.id; };
+      b.onpointerdown = () => m.veri && bedenYukle(m.veri).catch(() => {});
       return b;
     }));
   }
+  // Bütün türler, dönem dönem
+  const katalog = $('katalog');
+  $('devirler').append(...DEVIRLER.map(d => {
+    const b = document.createElement('section'), h = document.createElement('h3'), l = document.createElement('div');
+    h.textContent = d.ad;
+    l.append(...d.turler.map(t => {
+      const a = document.createElement('button'), r = new Image(), y = document.createElement('span'), u = document.createElement('small');
+      a.type = 'button'; a.dataset.id = t.id; r.src = `kucuk/${t.id}.webp`; r.alt = ''; r.loading = 'lazy'; r.width = r.height = 168;
+      y.textContent = t.ad; u.textContent = t.unvan; a.append(r, y, u);
+      a.onclick = () => { katalog.close(); if (location.hash.slice(1) === t.id) return; location.hash = t.id; };
+      a.onpointerdown = () => t.veri && bedenYukle(t.veri).catch(() => {}); // parmak değer değmez indirmeye başla
+      return a;
+    }));
+    b.append(h, l); return b;
+  }));
+  $('hepsi').onclick = () => { katalog.showModal(); katalog.querySelector('[aria-current]')?.scrollIntoView({ block: 'center' }); };
+  $('kapat').onclick = () => katalog.close();
+  katalog.onclick = e => { if (e.target === katalog) katalog.close(); };
   addEventListener('hashchange', () => goster(location.hash.slice(1)));
   addEventListener('resize', kadraj);
   document.fonts?.ready.then(kadraj);

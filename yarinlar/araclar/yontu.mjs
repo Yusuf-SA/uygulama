@@ -1,5 +1,6 @@
 // Yontu: yumuşakça kaynaşan hacimlerden (kapsül, elips) iskeletli, boyalı ağ üretir.
 // Türler araclar/turler/ içinde tarif edilir; `node araclar/yap.mjs [tür]` veri/*.json dosyalarını yazar.
+import { deflateRawSync } from 'node:zlib';
 const { min, max, abs, sqrt, exp, sin, cos, floor, hypot, PI } = Math;
 export const kis = (x, a = 0, b = 1) => min(max(x, a), b);
 export const kar = (a, b, t) => a + (b - a) * t;
@@ -32,7 +33,7 @@ export class Yontu {
     this.parcalar = []; this.kemikler = []; this.gozler = []; this.noktalar = {};
     this.d = { konum: [0, 0, 0], olcek: 1, m: matris([0, 0, 0]) };
     this.v = { k: .08, renk: [.8, .6, .5], kemik: 0 };
-    this.purus = null; this.boya = null; this.hucre = .024; this.sik = []; this.esneme = .06;
+    this.purus = null; this.boya = null; this.hucre = .024; this.kaba = 1.15; this.sik = []; this.esneme = .06;
   }
   // Yerel dönüşüm içinde çalış
   icinde({ konum = [0, 0, 0], olcek = 1, donme = [0, 0, 0] }, f) {
@@ -86,7 +87,7 @@ export class Yontu {
     }
     return d;
   }
-  alan(L, x, y, z) { const d = this.mesafe(L, x, y, z); return this.purus && abs(d) < .2 ? d - this.purus(x, y, z) : d; }
+  alan(L, x, y, z) { const d = this.mesafe(L, x, y, z); return this.purus && abs(d) < .1 ? d - this.purus(x, y, z) : d; }
 
   // Eksen boyunca değişken aralıklı ızgara: yüz gibi ince işli yerler sıklaşır
   eksen(e) {
@@ -96,7 +97,7 @@ export class Yontu {
       r.push(x);
       let h = this.hucre;
       for (const s of this.sik) { const u = max(abs(x - s.konum[e]) - s.r, 0) / (s.r * .8 + .05); h = min(h, kar(s.hucre, this.hucre, yum(0, 1, u))); }
-      x += h;
+      x += h * this.kaba;
     }
     r.push(b); while ((r.length - 1) % 8) r.push(r.at(-1) + this.hucre);
     return Float64Array.from(r);
@@ -107,13 +108,19 @@ export class Yontu {
     const V = new Float32Array(nx * ny * nz).fill(9), id = (i, j, k) => (k * ny + j) * nx + i;
     const bloklar = [];
     const purT = this.purus ? .06 : 0;
+    // Önce iri bloklarda uzaktaki hacimleri ele, sonra 8'lik bloklara in
+    const iri = new Map(), IRI = 32, son = (E, n, i) => E[min(i, n - 1)];
+    const aday = (i, j, k) => { const a = i / IRI | 0, b = j / IRI | 0, c = k / IRI | 0, q = a + ',' + b + ',' + c; if (iri.has(q)) return iri.get(q);
+      const x0 = X[a * IRI], x1 = son(X, nx, a * IRI + IRI), y0 = Y[b * IRI], y1 = son(Y, ny, b * IRI + IRI), z0 = Z[c * IRI], z1 = son(Z, nz, c * IRI + IRI);
+      const R = hypot(x1 - x0, y1 - y0, z1 - z0) / 2, m = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], d = this.mesafe(this.parcalar, ...m);
+      const L = this.parcalar.filter(p => p.f(...m) < max(d, 0) + R * 3 + p.k * 2 + .35); iri.set(q, L); return L; };
     for (let k = 0; k < nz - 1; k += B) for (let j = 0; j < ny - 1; j += B) for (let i = 0; i < nx - 1; i += B) {
-      const cx = (X[i] + X[i + B]) / 2, cy = (Y[j] + Y[j + B]) / 2, cz = (Z[k] + Z[k + B]) / 2;
+      const cx = (X[i] + X[i + B]) / 2, cy = (Y[j] + Y[j + B]) / 2, cz = (Z[k] + Z[k + B]) / 2, A = aday(i, j, k);
       const R = hypot(X[i + B] - X[i], Y[j + B] - Y[j], Z[k + B] - Z[k]) / 2;
-      const d = this.mesafe(this.parcalar, cx, cy, cz);
+      const d = this.mesafe(A, cx, cy, cz);
       if (abs(d) > R * 1.6 + purT + .02) { if (d < 0) for (let c = 0; c <= B; c++) for (let b = 0; b <= B; b++) for (let a = 0; a <= B; a++) { const q = id(i + a, j + b, k + c); if (V[q] === 9) V[q] = -9; } continue; }
-      const L = this.parcalar.filter(p => p.f(cx, cy, cz) < (p.oy ? R * 2 + .1 : max(d, 0) + R * 3) + p.k * 2 + .06);
-      L.gen = this.parcalar.filter(p => p.f(cx, cy, cz) < R + .3); // gölge için daha geniş çevre
+      const L = A.filter(p => p.f(cx, cy, cz) < (p.oy ? R * 2 + .1 : max(d, 0) + R * 3) + p.k * 2 + .06);
+      L.gen = A.filter(p => p.f(cx, cy, cz) < R + .3); // gölge için daha geniş çevre
       bloklar.push([i, j, k, L]);
       for (let c = 0; c <= B; c++) for (let b = 0; b <= B; b++) for (let a = 0; a <= B; a++) { const q = id(i + a, j + b, k + c); if (abs(V[q]) === 9) V[q] = this.alan(L, X[i + a], Y[j + b], Z[k + c]); }
     }
@@ -152,7 +159,7 @@ export class Yontu {
       if (!kalan[i0]) return;
       const i = yeni[i0], L = liste[i0]; let [x, y, z] = p, n;
       const egim = (h) => { const g = [this.alan(L, x + h, y, z) - this.alan(L, x - h, y, z), this.alan(L, x, y + h, z) - this.alan(L, x, y - h, z), this.alan(L, x, y, z + h) - this.alan(L, x, y, z - h)], l = hypot(...g) || 1; return [g.map(q => q / l), l / (2 * h)]; };
-      { const [g, l] = egim(.002), d = this.alan(L, x, y, z) / max(l, .5), s = kis(d, -.012, .012); x -= g[0] * s; y -= g[1] * s; z -= g[2] * s; }
+      for (let q = 0; q < 2; q++) { const [g, l] = egim(.002), d = this.alan(L, x, y, z) / max(l, .5), s = kis(d, -.018, .018); x -= g[0] * s; y -= g[1] * s; z -= g[2] * s; }
       n = egim(.0025)[0];
       // Ortam gölgesi: yüzeyden yarım küre boyunca uzaklık örnekleri
       const t = abs(n[1]) < .9 ? [0, 1, 0] : [1, 0, 0]; let u = [n[1] * t[2] - n[2] * t[1], n[2] * t[0] - n[0] * t[2], n[0] * t[1] - n[1] * t[0]]; const ul = hypot(...u); u = u.map(q => q / ul);
@@ -175,12 +182,21 @@ export class Yontu {
       renk[i * 4 + 3] = Math.round(ao * 255);
     });
     const alt = [9e9, 9e9, 9e9], ust = [-9e9, -9e9, -9e9]; for (let i = 0; i < N * 3; i++) { alt[i % 3] = min(alt[i % 3], pos[i]); ust[i % 3] = max(ust[i % 3], pos[i]); }
-    const boy = ust.map((u, i) => u - alt[i]), q16 = new Uint16Array(N * 4); for (let i = 0; i < N; i++) for (let e = 0; e < 3; e++) q16[i * 4 + e] = Math.round((pos[i * 3 + e] - alt[e]) / boy[e] * 65535);
-    const genis = N > 65535, yi = genis ? new Uint32Array(yz) : new Uint16Array(yz);
-    const y3 = p => p.map(t => +t.toFixed(4));
-    const bas = Buffer.from(JSON.stringify({ n: N, m: yz.length, genis, alt: y3(alt), boy: y3(boy), kemikler: this.kemikler.map(k => ({ ...k, konum: y3(k.konum) })),
-      gozler: this.gozler.map(g => ({ ...g, konum: y3(g.konum), on: y3(g.on), ust: y3(g.ust), r: +g.r.toFixed(4) })), noktalar: this.noktalar }));
-    const dol = Buffer.alloc((4 - bas.length % 4) % 4, 32), uz = Buffer.alloc(4); uz.writeUInt32LE(bas.length + dol.length);
-    return { n: N, ucgen: yz.length / 3, veri: Buffer.concat([uz, bas, dol, ...[q16, nor, renk, ki, ka, yi].map(a => Buffer.from(a.buffer, a.byteOffset, a.byteLength))]) };
+    const boy = ust.map((u, i) => u - alt[i]), y3 = p => p.map(t => +t.toFixed(4));
+    // Paket: noktalar ilk kullanım sırasına dizilir, art arda gelenlerin farkı yazılır; böylece çok iyi sıkışır
+    const sira = [], yeniNo = new Int32Array(N).fill(-1), kod = [];
+    for (const i of yz) { if (yeniNo[i] < 0) { kod.push(0); yeniNo[i] = sira.length; sira.push(i); } else kod.push(sira.length - yeniNo[i]); }
+    const n = sira.length, zz = v => v < 0 ? -v * 2 - 1 : v * 2, duz = [], iki = d => { duz.push(Uint8Array.from(d, v => v & 255), Uint8Array.from(d, v => v >> 8)); };
+    for (let e = 0; e < 3; e++) { let o = 0; iki(sira.map(i => { const v = Math.round((pos[i * 3 + e] - alt[e]) / boy[e] * 16383), f = zz(v - o); o = v; return f; })); }
+    const fark = f => { let o = 0; duz.push(Uint8Array.from(sira, i => { const v = f(i), d = v - o; o = v; return d & 255; })); };
+    for (let e = 0; e < 3; e++) fark(i => nor[i * 4 + e] / 2 | 0);
+    for (let e = 0; e < 4; e++) fark(i => renk[i * 4 + e] >> 2);
+    for (let e = 0; e < 4; e++) duz.push(Uint8Array.from(sira, i => ki[i * 4 + e]));
+    for (let e = 0; e < 3; e++) duz.push(Uint8Array.from(sira, i => ka[i * 4 + 1 + e] >> 4));
+    iki(kod.map(k => k & 65535)); 
+    const bas = { n, m: yz.length, alt: y3(alt), boy: y3(boy), kemikler: this.kemikler.map(k => ({ ...k, konum: y3(k.konum) })),
+      gozler: this.gozler.map(g => ({ ...g, konum: y3(g.konum), on: y3(g.on), ust: y3(g.ust), r: +g.r.toFixed(4) })), noktalar: this.noktalar };
+    if (n > 65535) throw new Error('çok nokta: ' + n);
+    return { n, ucgen: yz.length / 3, bas, veri: deflateRawSync(Buffer.concat(duz), { level: 9 }) };
   }
 }

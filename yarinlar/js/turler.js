@@ -1,15 +1,46 @@
 // Vitrindeki türler, romandaki zaman sırasıyla. Yeni tür: araclar/turler/ içinde yontusunu tarif et,
-// `node araclar/yap.mjs <ad>` ile veri/ dosyasını üret, js/modeller/ içine davranışını yaz, buraya ekle.
-// Davranış dosyası kur({ kamera, veri, ses, azHareket }) dışa açar; döndürdükleri:
+// `node araclar/yap.mjs <ad>` ile veri/ dosyasını üret, js/modeller/digerleri.js içine davranışını yaz, buraya ekle.
+// Kendi dosyası olanlar kur({ kamera, veri, ses, azHareket }) dışa açar; döndürdükleri:
 //   nesne, yaricap, durus, zemin, zemin2, isik {renk,guc,arka,arkaGuc}, sahne (dönmeyen parçalar),
 //   eylem { ac, kapat, not, degistir(acik) }, guncelle(sn, gecen, hareket), sesVer(acik)
-export const TURLER = [
-  { id: 'yildiz-insani', ad: 'Yıldız İnsanı', unvan: 'Star People', veri: 'yildiz-insani', bilgi: 'Mars ile Dünya’nın savaşından sonra tasarlanan ortak soy. Galaksiye onlar yayıldı.', yukle: () => import('./modeller/yildiz-insani.js') },
-  { id: 'qu', ad: 'Qu', unvan: 'Galaksinin göçebeleri', veri: 'qu', bilgi: 'İnsanlığı yendiler, sonra kırk milyon yıl boyunca onu keyiflerine göre yeniden biçimlendirdiler.', yukle: () => import('./modeller/qu.js') },
-  { id: 'koloni', ad: 'Koloniler', unvan: 'Colonials', veri: 'koloni', bilgi: 'Qu’ya en uzun direnenlerin cezası: bilinci yerinde, tarlalar dolusu et.', yukle: () => import('./modeller/koloni.js') },
-  { id: 'titan', ad: 'Titan', unvan: 'Titans', veri: 'titan', bilgi: 'Bozkırların dev otçulu. Elleri ayağa, alt dudağı hortuma dönüştü.', yukle: () => import('./modeller/titan.js') },
-  { id: 'mantelop', ad: 'Mantelop', unvan: 'Mantelopes', veri: 'mantelop', bilgi: 'Aklı insan aklı, bedeni otlak hayvanı. Elleri olmadığı için şarkıdan başka bir şey bırakamadı.', yukle: () => import('./modeller/mantelop.js') },
-  { id: 'pterosapien', ad: 'Pterosapien', unvan: 'Pterosapiens', veri: 'pterosapien', bilgi: 'Uçan insanların akıllı torunları. Güçlü kalpleri uçurdu, ömürlerini kısalttı.', yukle: () => import('./modeller/pterosapien.js') },
-  { id: 'gravital', ad: 'Gravital', unvan: 'Makineye geçenler', bilgi: 'Ölen dünyalarından kaçmak için makine oldular, sonra kardeş türleri yok ettiler.', yukle: () => import('./modeller/gravital.js') },
-  { id: 'asteromorf', ad: 'Asteromorf', unvan: 'Asteromorphs', veri: 'asteromorf', bilgi: 'Boşlukta yaşayanların soyu. Ağırlıksızlıkta beyinleri büyüdükçe büyüdü.', yukle: () => import('./modeller/asteromorf.js') },
+export const DEVIRLER = [
+  { ad: 'Yıldızlara yayılanlar', turler: [
+    { id: 'yildiz-insani', ad: 'Yıldız İnsanı', unvan: 'Star People', bilgi: 'Mars ile Dünya’nın savaşından sonra tasarlanan ortak soy. Galaksiye onlar yayıldı.', yukle: () => import('./modeller/yildiz-insani.js') },
+    { id: 'qu', ad: 'Qu', unvan: 'Galaksinin göçebeleri', bilgi: 'İnsanlığı yendiler, sonra kırk milyon yıl boyunca onu keyiflerine göre yeniden biçimlendirdiler.', yukle: () => import('./modeller/qu.js') },
+  ] },
+  { ad: 'Qu’nun biçimlendirdikleri', turler: [
+    { id: 'titan', ad: 'Titan', unvan: 'Titans', bilgi: 'Bozkırların dev otçulu. Elleri ayağa, alt dudağı hortuma dönüştü.', yukle: () => import('./modeller/titan.js') },
+    { id: 'mantelop', ad: 'Mantelop', unvan: 'Mantelopes', bilgi: 'Aklı insan aklı, bedeni otlak hayvanı. Elleri olmadığı için şarkıdan başka bir şey bırakamadı.', yukle: () => import('./modeller/mantelop.js') },
+    { id: 'yuzucu', ad: 'Yüzücü', unvan: 'Swimmers', bilgi: 'Okyanus dünyalarına bırakıldı. Kolları yüzgeç, bacakları kuyruk oldu.', dig: 'yuzucu' },
+    { id: 'kemikkiran', ad: 'Kemikkıran', unvan: 'Bone Crushers', bilgi: 'Dişleri kaynaşıp gagaya dönüştü. Kemiği kırar, iliği içer.', dig: 'kemikkiran' },
+    { id: 'koloni', ad: 'Koloniler', unvan: 'Colonials', bilgi: 'Qu’ya en uzun direnenlerin cezası: bilinci yerinde, tarlalar dolusu et.', yukle: () => import('./modeller/koloni.js') },
+    { id: 'el-cirpan', ad: 'El Çırpan', unvan: 'Hand Flappers', bilgi: 'Uçanların yere dönen akrabası. Kanatları gösteriş bayrağı oldu.', dig: 'elCirpan' },
+    { id: 'kor-halk', ad: 'Kör Halk', unvan: 'Blind Folk', bilgi: 'Yeraltına sığınanların torunları. Gözleri silindi, kulakları büyüdü.', dig: 'korHalk' },
+    { id: 'lopsider', ad: 'Yassı İnsan', unvan: 'Lopsiders', bilgi: 'Ezici kütle çekiminde yere yapıştı. İki gözü de yukarı kaydı.', dig: 'lopsider' },
+    { id: 'strider', ad: 'Uzunbacak', unvan: 'Striders', bilgi: 'Çekimin zayıf olduğu bir uyduda ağaçlar gibi uzadı.', dig: 'strider' },
+    { id: 'parmak-balikcisi', ad: 'Parmak Balıkçısı', unvan: 'Finger Fishers', bilgi: 'Takımadaların avcısı. Bir parmağı balık kancasına dönüştü.', dig: 'parmakBalikcisi' },
+    { id: 'bocekyiyen', ad: 'Böcekyiyen', unvan: 'Insectophagi', bilgi: 'Yuva deşen pençeler, uzun bir dil, ısırıklara karşı zırhlı bir yüz.', dig: 'bocekyiyen' },
+    { id: 'uzayci', ad: 'Uzaycı', unvan: 'Spacers', bilgi: 'Qu’dan kaçabilen tek kol. Ağırlıksız sığınaklarda uzayıp inceldiler.', dig: 'uzayci' },
+    { id: 'harabe-avcisi', ad: 'Harabe Avcısı', unvan: 'Ruin Haunters', bilgi: 'Atalarının yıkıntılarını söküp hızla ilerledi, sonra kibre kapıldı.', dig: 'harabeAvcisi' },
+  ] },
+  { ad: 'Yeniden akıllananlar', turler: [
+    { id: 'yilan', ad: 'Yılan İnsan', unvan: 'Snake People', bilgi: 'Yeraltı solucanlarının torunu. Yüzeye çıkınca uygarlık kurdu.', dig: 'yilan' },
+    { id: 'katil-halk', ad: 'Katil Halk', unvan: 'Killer Folk', bilgi: 'Yırtıcıların torunu. Hançer dişleri hâlâ yerinde.', dig: 'katilHalk' },
+    { id: 'alet-yetistiren', ad: 'Alet Yetiştiren', unvan: 'Tool Breeders', bilgi: 'Yüzücülerin torunu. Aletlerini yapmaz, yetiştirir.', dig: 'aletYetistiren' },
+    { id: 'saurosapien', ad: 'Saurosapien', unvan: 'Saurosapients', bilgi: 'İnsan soyundan değil. Sürüngen atalarından gelip boş kalan tahta oturdu.', dig: 'saurosapien' },
+    { id: 'moduler', ad: 'Modüler Halk', unvan: 'Modular People', bilgi: 'Kolonilerin torunu. Ayrı canlılar birleşip tek beden olur.', dig: 'moduler' },
+    { id: 'pterosapien', ad: 'Pterosapien', unvan: 'Pterosapiens', bilgi: 'Uçan insanların akıllı torunları. Güçlü kalpleri uçurdu, ömürlerini kısalttı.', yukle: () => import('./modeller/pterosapien.js') },
+    { id: 'simbiyot', ad: 'Simbiyot', unvan: 'Symbiotes', bilgi: 'Akılsız bir konağın üstünde oturan küçük sürücü.', dig: 'simbiyot' },
+    { id: 'yelken', ad: 'Yelken Halkı', unvan: 'Sail People', bilgi: 'Parmak Balıkçılarının torunu. Kancası direk, bedeni tekne oldu.', dig: 'yelken' },
+    { id: 'bocek-yuzlu', ad: 'Böcek Yüzlü', unvan: 'Bug Facers', bilgi: 'Böcekyiyenlerin torunu. Yüz levhaları çene gibi açılıp kapanır.', dig: 'bocekYuzlu' },
+  ] },
+  { ad: 'Galaksiye hükmedenler', turler: [
+    { id: 'gravital', ad: 'Gravital', unvan: 'Makineye geçenler', veri: null, bilgi: 'Ölen dünyalarından kaçmak için makine oldular, sonra kardeş türleri yok ettiler.', yukle: () => import('./modeller/gravital.js') },
+    { id: 'asteromorf', ad: 'Asteromorf', unvan: 'Asteromorphs', bilgi: 'Uzaycıların soyu. Ağırlıksızlıkta beyinleri büyüdükçe büyüdü.', yukle: () => import('./modeller/asteromorf.js') },
+  ] },
 ];
+export const TURLER = DEVIRLER.flatMap(d => d.turler);
+for (const t of TURLER) {
+  if (t.veri === undefined) t.veri = t.id;
+  t.yukle ||= () => import('./modeller/digerleri.js').then(m => ({ kur: m[t.dig] }));
+}

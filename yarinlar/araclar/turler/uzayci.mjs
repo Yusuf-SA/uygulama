@@ -1,0 +1,10 @@
+import { insan } from '../insan.mjs';
+import { gur, yum, boyaKat, hex, fbm } from '../yontu.mjs';
+// Uzaycı: Qu'dan kaçıp ağırlıksız sığınaklarda yaşayanlar; Asteromorfların atası
+export default s => { s.hucre = .024;
+  insan(s, { ten: '#cbb2a8', pel: [0, .02, 0], bel: [0, .18, .02], gog: [0, .36, .0], boy: [0, .52, .04], bas: [0, .76, .12], rGog: [.17, .19, .16], rBel: [.1, .12, .09], rPel: [.09, .1, .08], rBoy: .045, omuz: [.18, .46, .02], dirsek: [.52, .52, .1], bilek: [.74, .22, .28], rKol: [.045, .032, .02], pUz: .3, pKal: .012, pYon: [0, -1, .35], parmak: 5, kalca: [.07, -.03, 0], diz: [.26, -.36, .22], ayak: [.22, -.74, -.02], rBut: [.05, .034, .02], ayakPar: 5, ayakUz: .3, ayakGen: .055, kafaBoy: .2,
+    kafaOnce: s => { s.elips([0, .8, -.3], [.95, .8, 1.05], { k: .3 }); }, kafa: { goz: .22, gozX: .4, gozZ: .63, ara: .58, burun: .4, agiz: .16, cene: .65, kas: .7, kulak: .8, yanak: .85, dudak: '#a0726c', iris: { renk: '#5a6a9a', renk2: '#1a2040', kapak: '#ab9088' } } });
+  s.varsay({ renk: '#3a5a6a', k: .025 }, () => { s.elips([0, .37, .0], [.182, .19, .172], { kemik: 'gogus' }); s.elips([0, .16, .02], [.115, .14, .105], { kemik: 'gogus' }); s.elips([0, .0, 0], [.105, .11, .095], { kemik: 'kok' }); s.ayna((x, y) => { s.zincir([[.07 * x, -.03, 0, .062], [.165 * x, -.2, .1, .058], [.26 * x, -.36, .22, .044]], { kemikler: ['but' + y] }); s.kapsul([.26 * x, -.36, .22], [.245 * x, -.5, .14], .043, .04, { kemik: 'baldir' + y }); s.kapsul([.17 * x, .46, .02], [.36 * x, .5, .06], .056, .048, { kemik: 'kol' + y }); }); }); s.elips([0, .4, .16], [.06, .06, .035], { renk: '#e0b050', k: .01, kemik: 'gogus' });
+  s.purus = (x, y, z) => .002 * gur(x * 22, y * 22, z * 22);
+  s.boya = ([x, y, z], n, c) => { if (c[2] > c[0]) { boyaKat(c, hex('#e0b050'), yum(.012, .006, Math.abs(Math.abs(x) - .1)) * yum(0, .2, n[2]) * yum(.1, .14, y)); return; } boyaKat(c, hex('#8a7a9a'), .5 * yum(.04, 0, Math.abs(fbm(x * 4, y * 4, z * 4, 3))) * yum(.75, .85, y)); boyaKat(c, hex('#a8706a'), .4 * yum(.55, .8, Math.abs(x)) + .4 * yum(-.5, -.8, y)); };
+};

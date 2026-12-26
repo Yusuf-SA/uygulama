@@ -1,12 +1,28 @@
 import * as THREE from 'three';
 // veri/*.json dosyasını (bkz. araclar/yontu.mjs) iskeletli, derili bir bedene çevirir.
 
-export async function bedenYukle(ad) {
+const onbellek = new Map();
+export function bedenYukle(ad) {
+  if (!onbellek.has(ad)) onbellek.set(ad, getir(ad).catch(h => { onbellek.delete(ad); throw h; }));
+  return onbellek.get(ad);
+}
+async function getir(ad) {
   const r = await fetch(new URL(`../veri/${ad}.json`, import.meta.url));
   if (!r.ok) throw new Error(ad + ' ' + r.status);
-  const s = atob((await r.json()).ag), b = new Uint8Array(s.length); // base64: ikili dosyalar herkese açık sayfada sunulmuyor
-  for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
-  return b.buffer;
+  const b = await r.json(), s = atob(b.ag), sik = new Uint8Array(s.length);
+  delete b.ag;
+  for (let i = 0; i < s.length; i++) sik[i] = s.charCodeAt(i);
+  const d = new Uint8Array(await new Response(new Blob([sik]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  // Paketi aç (sıra araclar/yontu.mjs ile aynı)
+  const { n, m } = b; let o = 0; const al = k => d.subarray(o, o += k);
+  const yer = new Float32Array(n * 3), nor = new Int8Array(n * 4), renk = new Uint8Array(n * 4), ki = new Uint8Array(n * 4), ka = new Uint8Array(n * 4), yuz = new Uint16Array(m);
+  for (let e = 0; e < 3; e++) { const A = al(n), B = al(n), k = b.boy[e] / 16383; for (let i = 0, v = 0; i < n; i++) { const z = A[i] | B[i] << 8; v += z & 1 ? -(z + 1 >> 1) : z >> 1; yer[i * 3 + e] = b.alt[e] + v * k; } }
+  for (let e = 0; e < 3; e++) { const A = al(n); for (let i = 0, v = 0; i < n; i++) { v = v + A[i] << 24 >> 24; nor[i * 4 + e] = v * 2; } }
+  for (let e = 0; e < 4; e++) { const A = al(n); for (let i = 0, v = 0; i < n; i++) { v = v + A[i] & 255; renk[i * 4 + e] = v * 4.047; } }
+  for (let e = 0; e < 4; e++) { const A = al(n); for (let i = 0; i < n; i++) ki[i * 4 + e] = A[i]; }
+  ka.fill(255); for (let e = 1; e < 4; e++) { const A = al(n); for (let i = 0; i < n; i++) { const w = A[i] * 17; ka[i * 4 + e] = w; ka[i * 4] -= w; } }
+  { const A = al(m), B = al(m); for (let i = 0, t = 0; i < m; i++) { const k = A[i] | B[i] << 8; yuz[i] = k ? t - k : t++; } }
+  return Object.assign(b, { yer, nor, renk, ki, ka, yuz });
 }
 
 const GURULTU = `
@@ -21,21 +37,33 @@ const GURULTU = `
     return vec4(du*vec3(k1+k4*u.y+k6*u.z+k7*u.y*u.z,k2+k5*u.z+k4*u.x+k7*u.z*u.x,k3+k6*u.x+k5*u.y+k7*u.x*u.y),a+k1*u.x+k2*u.y+k3*u.z+k4*u.x*u.y+k5*u.y*u.z+k6*u.z*u.x+k7*u.x*u.y*u.z);}`;
 
 // Deri: gözenek kabartması, ortam gölgesi, ışığın deriden kızıl sızması
-export function deri({ puruz = .55, gozenek = 60, kabart = .5, sizma = '#a02a18', sizmaGuc = .5, parlak = .3, isilti = null } = {}) {
-  const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: puruz, metalness: 0, clearcoat: parlak, clearcoatRoughness: .45, envMapIntensity: .75 });
-  const u = m.userData.u = { sizma: { value: new THREE.Color(sizma) }, sizmaGuc: { value: sizmaGuc }, guc: { value: 0 }, zaman: { value: 0 }, isik: { value: new THREE.Vector3(-.5, .65, .6).normalize() } };
+// Malzeme türler arasında paylaşılır: gölgelendirici bir kez derlenir, geçişler takılmaz.
+const deriler = new Map();
+export function deri({ puruz = .55, gozenek = 60, kabart = .5, sizma = '#a02a18', sizmaGuc = .5, parlak = .3, isilti = '' } = {}) {
+  let m = deriler.get(isilti);
+  if (!m) deriler.set(isilti, m = deriYap(isilti));
+  const u = m.userData.u;
+  m.roughness = puruz; m.clearcoat = Math.max(parlak, .001);
+  u.sizma.value.set(sizma); u.sizmaGuc.value = sizmaGuc; u.gozenek.value = gozenek; u.kabart.value = kabart * .3; u.guc.value = 0;
+  return m;
+}
+function deriYap(isilti) {
+  const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, metalness: 0, clearcoat: .3, clearcoatRoughness: .45, envMapIntensity: .75 });
+  m.userData.kalici = true;
+  m.customProgramCacheKey = () => 'deri' + isilti;
+  const u = m.userData.u = { sizma: { value: new THREE.Color() }, sizmaGuc: { value: 0 }, gozenek: { value: 60 }, kabart: { value: .1 }, guc: { value: 0 }, zaman: { value: 0 }, isik: { value: new THREE.Vector3(-.5, .65, .6).normalize() } };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float ao;varying float vAo;varying vec3 vIlk;varying mat3 vDon;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAo=ao;vIlk=position;vDon=normalMatrix*mat3(skinMatrix);');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying float vAo;varying vec3 vIlk;varying mat3 vDon;uniform vec3 sizma,isik;uniform float sizmaGuc,guc,zaman;${GURULTU}`)
-      .replace('#include <color_fragment>', `vec4 g1=gre(vIlk*${gozenek.toFixed(1)}),g2=gre(vIlk.zxy*${(gozenek * 2.3).toFixed(1)});
-        float uzak=smoothstep(.9,.15,length(fwidth(vIlk))*${gozenek.toFixed(1)}),gz=mix(.5,g1.w*.65+g2.w*.35,uzak);vec3 ge=g1.xyz*.65+g2.yzx*.35;
+      .replace('#include <common>', `#include <common>\nvarying float vAo;varying vec3 vIlk;varying mat3 vDon;uniform vec3 sizma,isik;uniform float sizmaGuc,guc,zaman,gozenek,kabart;${GURULTU}`)
+      .replace('#include <color_fragment>', `vec4 g1=gre(vIlk*gozenek),g2=gre(vIlk.zxy*(gozenek*2.3));
+        float uzak=smoothstep(.9,.15,length(fwidth(vIlk))*gozenek),gz=mix(.5,g1.w*.65+g2.w*.35,uzak);vec3 ge=g1.xyz*.65+g2.yzx*.35;
         diffuseColor.rgb*=pow(vColor.rgb,vec3(2.2))*(.86+.28*gr(vIlk*9.)) * (.95+.1*gz);
         diffuseColor.rgb*=mix(vec3(.62,.34,.28),vec3(1.),smoothstep(0.,.75,vAo));`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(gz-.5)*.35,.08,1.);')
-      .replace('#include <normal_fragment_maps>', `normal=normalize(normal-vDon*ge*${(kabart * .3).toFixed(4)}*uzak);`)
+      .replace('#include <normal_fragment_maps>', `normal=normalize(normal-vDon*ge*kabart*uzak);`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.indirectDiffuse*=vAo;reflectedLight.indirectSpecular*=vAo*vAo;reflectedLight.directSpecular*=smoothstep(.1,.7,vAo);reflectedLight.directDiffuse*=mix(.45,1.,vAo);
         {float nl=dot(normal,isik);float w=smoothstep(-.55,.15,nl)*(1.-smoothstep(.1,.6,nl));
@@ -45,18 +73,15 @@ export function deri({ puruz = .55, gozenek = 60, kabart = .5, sizma = '#a02a18'
   return m;
 }
 
-export function bedenKur(tampon, malzeme) {
-  const uz = new DataView(tampon).getUint32(0, true), b = JSON.parse(new TextDecoder().decode(new Uint8Array(tampon, 4, uz)));
-  let o = 4 + uz; const al = (T, n) => { const a = new T(tampon, o, n); o += n * T.BYTES_PER_ELEMENT; return a; };
-  const q = al(Uint16Array, b.n * 4), nor = al(Int8Array, b.n * 4), renk = al(Uint8Array, b.n * 4), ki = al(Uint8Array, b.n * 4), ka = al(Uint8Array, b.n * 4), yuz = al(b.genis ? Uint32Array : Uint16Array, b.m);
-  const yer = new Float32Array(b.n * 3), ao = new Uint8Array(b.n);
-  for (let i = 0; i < b.n; i++) { for (let e = 0; e < 3; e++) yer[i * 3 + e] = b.alt[e] + q[i * 4 + e] / 65535 * b.boy[e]; ao[i] = renk[i * 4 + 3]; }
+export function bedenKur(b, malzeme) {
+  const { yer, nor, renk, ki, ka, yuz } = b;
   const g = new THREE.BufferGeometry();
   const ic = (a, n) => new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(a, 4), n, 0, true);
   g.setAttribute('position', new THREE.BufferAttribute(yer, 3));
   g.setAttribute('normal', ic(nor, 3));
-  g.setAttribute('color', ic(renk, 3));
-  g.setAttribute('ao', new THREE.BufferAttribute(ao, 1, true));
+  const rk = new THREE.InterleavedBuffer(renk, 4);
+  g.setAttribute('color', new THREE.InterleavedBufferAttribute(rk, 3, 0, true));
+  g.setAttribute('ao', new THREE.InterleavedBufferAttribute(rk, 1, 3, true));
   g.setAttribute('skinIndex', new THREE.BufferAttribute(ki, 4));
   g.setAttribute('skinWeight', new THREE.BufferAttribute(ka, 4, true));
   g.setIndex(new THREE.BufferAttribute(yuz, 1));
@@ -79,9 +104,9 @@ export function bedenKur(tampon, malzeme) {
   return { nesne: grup, ag, k, gozler, nokta, alt: b.alt, boy: b.boy };
 }
 
-const irisler = new Map();
+const gozM = new Map(), kapakM = new Map();
+const sakla = (h, ad, f) => { if (!h.has(ad)) { const m = f(); m.userData.kalici = true; h.set(ad, m); } return h.get(ad); };
 function irisDoku({ renk = '#7a5a2c', renk2 = '#2c1a0a', bebek = .34, ak = '#e9ddcf', yatik = 1 }) {
-  const ad = [renk, renk2, bebek, ak, yatik].join();
   const t = document.createElement('canvas'), B = 256; t.width = t.height = B;
   const c = t.getContext('2d'), M = B / 2;
   c.fillStyle = ak; c.fillRect(0, 0, B, B);
@@ -93,7 +118,7 @@ function irisDoku({ renk = '#7a5a2c', renk2 = '#2c1a0a', bebek = .34, ak = '#e9d
   c.fillStyle = g; c.beginPath(); c.arc(M, M, R, 0, 7); c.fill();
   for (let i = 0; i < 90; i++) { const a = r() * 6.28; c.strokeStyle = r() > .5 ? 'rgba(255,240,200,.16)' : 'rgba(0,0,0,.2)'; c.lineWidth = 1 + r(); c.beginPath(); c.moveTo(M + cos(a) * R * .3, M + sin(a) * R * .3); c.lineTo(M + cos(a) * R * .93, M + sin(a) * R * .93); c.stroke(); }
   c.fillStyle = '#050303'; c.beginPath(); c.ellipse(M, M, R * bebek * yatik, R * bebek, 0, 0, 7); c.fill();
-  const d = new THREE.CanvasTexture(t); d.colorSpace = THREE.SRGBColorSpace; d.anisotropy = 4; d.name = ad;
+  const d = new THREE.CanvasTexture(t); d.colorSpace = THREE.SRGBColorSpace; d.anisotropy = 4;
   return d;
 }
 const { cos, sin } = Math;
@@ -102,12 +127,12 @@ const { cos, sin } = Math;
 export function goz(x) {
   const kok = new THREE.Group(), g = new THREE.SphereGeometry(x.r, 28, 20), p = g.attributes.position, uv = g.attributes.uv;
   for (let i = 0; i < p.count; i++) { const z = p.getZ(i) / x.r, a = Math.acos(THREE.MathUtils.clamp(z, -1, 1)) / 1.75, l = Math.hypot(p.getX(i), p.getY(i)) || 1; uv.setXY(i, .5 + p.getX(i) / l * a * .5, .5 + p.getY(i) / l * a * .5); }
-  const kure = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ map: irisDoku(x), roughness: .22, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1 }));
+  const kure = new THREE.Mesh(g, sakla(gozM, [x.renk, x.renk2, x.bebek, x.ak, x.yatik].join(), () => new THREE.MeshPhysicalMaterial({ map: irisDoku(x), roughness: .22, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1 })));
   const on = new THREE.Vector3(...x.on), ust = new THREE.Vector3(...x.ust);
   const evM = new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(ust, on).normalize(), new THREE.Vector3().crossVectors(on, new THREE.Vector3().crossVectors(ust, on).normalize()), on);
   kok.quaternion.setFromRotationMatrix(evM);
-  const kapakM = new THREE.MeshStandardMaterial({ color: x.kapak || '#8a5a48', roughness: .6 });
-  const kap = b => { const m = new THREE.Mesh(new THREE.SphereGeometry(x.r * 1.03, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), kapakM); m.userData.b = b; kok.add(m); return m; };
+  const kM = sakla(kapakM, x.kapak || '#8a5a48', () => new THREE.MeshStandardMaterial({ color: x.kapak || '#8a5a48', roughness: .6 }));
+  const kap = b => { const m = new THREE.Mesh(new THREE.SphereGeometry(x.r * 1.03, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), kM); m.userData.b = b; kok.add(m); return m; };
   const ustK = kap(1), altK = kap(-1);
   kok.add(kure);
   const h = { kok, kure, r: x.r, acik: x.kapali ? 0 : 1, hedefAcik: x.kapali ? 0 : 1, bak: new THREE.Quaternion(), aci: x.aci || [1.05, .75] };
