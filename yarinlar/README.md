@@ -25,5 +25,8 @@ C. M. Kösemen'in *All Tomorrows* kitabındaki insan sonrası türler, telefonda
 
 ## Hız
 
-Ağlar farkları yazılıp sıkıştırılır (tür başına 80-270 KB), tarayıcıda `DecompressionStream` ile açılır (Safari 16.4 ve sonrası).
-Açılan türden başlayarak komşular boş vakitte indirilir; deri gölgelendiricisi bir kez derlenip paylaşılır.
+- **Ağlar** farkları yazılıp sıkıştırılır (tür başına 80-290 KB), arka iş parçacığında açılır (`js/ac.js`, Safari 16.4 ve sonrası). Açılan türün komşuları boş vakitte indirilir.
+- **Stüdyo yansıması** önceden hesaplıdır: `araclar/studyo-oda.js` değişirse `node araclar/studyo.mjs <klasör>` çalıştır, `veri/studyo.json` yenilenir.
+- **three.js** kullanılan parçalara indirilmiştir: kodda yeni bir `THREE.` adı kullanırsan `node araclar/uc.mjs <klasör>` çalıştır, yoksa ad tanımsız kalır. `<klasör>`, içinde `npm i three@0.184.0 esbuild` yapılmış boş bir klasördür.
+- **Çözünürlük** cihaza uyar: kareler gecikirse adım adım iner, gölge iki karede bir yenilenir (`js/uygulama.js`, `uyumla`).
+- Gölgelendiriciler arka planda derlenir ve türler arasında saklanır; deri gürültüsü hazır bir 3B dokudan okunur.

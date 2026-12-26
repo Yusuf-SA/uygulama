@@ -6,9 +6,9 @@ function yuzey() {
   const W = 1024, H = 512, r = (s => () => (s = s * 16807 % 2147483647) / 2147483647)(23), yap = () => { const t = document.createElement('canvas'); t.width = W; t.height = H; return t; };
   const t = yap(), k = yap(), c = t.getContext('2d'), d = k.getContext('2d');
   c.fillStyle = '#8b8064'; c.fillRect(0, 0, W, H); d.fillStyle = '#909090'; d.fillRect(0, 0, W, H);
-  const leke = (x, q, R, renk, g) => { for (const o of [-W, 0, W]) { const a = x.createRadialGradient(q[0] + o, q[1], 0, q[0] + o, q[1], R); a.addColorStop(0, `rgba(${renk},${g})`); a.addColorStop(1, `rgba(${renk},0)`); x.fillStyle = a; x.fillRect(q[0] + o - R, q[1] - R, 2 * R, 2 * R); } };
-  for (let i = 0; i < 260; i++) leke(c, [r() * W, r() * H], 16 + r() * 90, ['58,48,32', '176,162,120', '92,96,74', '120,84,48'][i % 4], .1 + r() * .24);
-  for (let i = 0; i < 900; i++) { const q = [r() * W, r() * H], R = 1 + r() ** 3 * 7; leke(c, q, R, '34,26,16', .5); leke(d, q, R, '20,20,20', .55); }
+  const leke = (x, q, R, renk, g) => { for (const o of [-W, 0, W]) { if (q[0] + o + R < 0 || q[0] + o - R > W) continue; const a = x.createRadialGradient(q[0] + o, q[1], 0, q[0] + o, q[1], R); a.addColorStop(0, `rgba(${renk},${g})`); a.addColorStop(1, `rgba(${renk},0)`); x.fillStyle = a; x.fillRect(q[0] + o - R, q[1] - R, 2 * R, 2 * R); } };
+  for (let i = 0; i < 170; i++) leke(c, [r() * W, r() * H], 16 + r() * 90, ['58,48,32', '176,162,120', '92,96,74', '120,84,48'][i % 4], .1 + r() * .24);
+  for (let i = 0; i < 900; i++) { const q = [r() * W, r() * H], R = 1 + r() ** 3 * 7; for (const [e, f] of [[c, 'rgba(34,26,16,.3)'], [d, 'rgba(20,20,20,.3)']]) { e.fillStyle = f; for (const w of [.8, .5]) { e.beginPath(); e.arc(q[0], q[1], R * w, 0, 7); e.fill(); } } }
   const cat = (x, y, a, n, w) => { for (const [e, renk] of [[c, 'rgba(36,26,16,.75)'], [d, 'rgba(0,0,0,.9)']]) { e.strokeStyle = renk; e.lineWidth = w; } let p = [x, y]; for (let i = 0; i < n; i++) { a += (r() - .5) * .7; const q = [p[0] + Math.cos(a) * 13, p[1] + Math.sin(a) * 9]; for (const e of [c, d]) for (const o of [-W, 0, W]) { e.beginPath(); e.moveTo(p[0] + o, p[1]); e.lineTo(q[0] + o, q[1]); e.stroke(); } p = q; if (r() < .1 && n > 8) cat(p[0], p[1], a + (r() > .5 ? .8 : -.8), n >> 1, w * .7); } };
   for (let i = 0; i < 9; i++) cat(r() * W, 60 + r() * 380, r() * 6.28, 16 + r() * 18, 2.2);
   for (const e of [c, d]) { e.strokeStyle = e === c ? 'rgba(48,38,24,.6)' : 'rgba(0,0,0,.8)'; e.lineWidth = 2.4; for (const x of [.1, .37, .62, .88]) { e.beginPath(); e.moveTo(x * W, 0); e.bezierCurveTo(x * W + 30, H * .3, x * W - 30, H * .7, x * W, H); e.stroke(); } e.beginPath(); e.moveTo(0, H * .27); e.bezierCurveTo(W * .3, H * .22, W * .7, H * .32, W, H * .27); e.stroke(); }
@@ -20,7 +20,7 @@ export function kur({ ses }) {
   const { renk, kab } = yuzey(), v = new THREE.Vector3();
   // yüzdeki çukurlar: [enlem, boylam, yarıçap] — ortada göz, altında üç kör delik
   const yon = (e, b) => new THREE.Vector3(Math.sin(b) * Math.cos(e), Math.sin(e), Math.cos(b) * Math.cos(e)), CUKUR = [[.2, 0, .115], [-.02, -.15, .062], [-.06, .13, .08], [-.2, -.13, .05]].map(([e, b, r]) => ({ y: yon(e, b), r }));
-  const g = new THREE.SphereGeometry(1, 256, 160), p = g.attributes.position;
+  const g = new THREE.SphereGeometry(1, 192, 120), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); let h = 1 + .004 * Math.sin(v.x * 9 + v.y * 5) * Math.sin(v.z * 7 + 2) + .003 * Math.sin(v.y * 19 + v.x * 13); for (const { y, r } of CUKUR) { const u = v.distanceTo(y) / r; h += .022 * Math.exp(-(((u - 1.08) / .16) ** 2)) - .1 * r / .1 * (1 - THREE.MathUtils.smoothstep(u, .72, 1.0)); } v.multiplyScalar(h); p.setXYZ(i, v.x, v.y, v.z); }
   g.computeVertexNormals();
   const govde = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ map: renk, bumpMap: kab, bumpScale: 2.4, roughnessMap: null, metalness: .72, roughness: .44, clearcoat: .25, clearcoatRoughness: .5 })); govde.castShadow = govde.receiveShadow = true; kure.add(govde);

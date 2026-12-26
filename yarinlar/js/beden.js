@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ac } from './ac.js';
 // veri/*.json dosyasını (bkz. araclar/yontu.mjs) iskeletli, derili bir bedene çevirir.
 
 const onbellek = new Map();
@@ -6,35 +7,41 @@ export function bedenYukle(ad) {
   if (!onbellek.has(ad)) onbellek.set(ad, getir(ad).catch(h => { onbellek.delete(ad); throw h; }));
   return onbellek.get(ad);
 }
+// Paketleri arka iş parçacığı açar; tarayıcı izin vermezse aynı iş burada yapılır
+let isci, no = 0; const bekleyen = new Map();
+const isciBitti = () => { isci = null; for (const { tampon, tamam, hata } of bekleyen.values()) ac(tampon).then(tamam, hata); bekleyen.clear(); };
+try {
+  isci = new Worker(new URL('./ac.js', import.meta.url), { type: 'module' });
+  isci.onmessage = ({ data: [n, b, h] }) => { const q = bekleyen.get(n); bekleyen.delete(n); b ? q?.tamam(b) : q?.hata(new Error(h)); };
+  isci.onerror = isciBitti;
+} catch { isci = null; }
 async function getir(ad) {
   const r = await fetch(new URL(`../veri/${ad}.json`, import.meta.url));
   if (!r.ok) throw new Error(ad + ' ' + r.status);
-  const b = await r.json(), s = atob(b.ag), sik = new Uint8Array(s.length);
-  delete b.ag;
-  for (let i = 0; i < s.length; i++) sik[i] = s.charCodeAt(i);
-  const d = new Uint8Array(await new Response(new Blob([sik]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-  // Paketi aç (sıra araclar/yontu.mjs ile aynı)
-  const { n, m } = b; let o = 0; const al = k => d.subarray(o, o += k);
-  const yer = new Float32Array(n * 3), nor = new Int8Array(n * 4), renk = new Uint8Array(n * 4), ki = new Uint8Array(n * 4), ka = new Uint8Array(n * 4), yuz = new Uint16Array(m);
-  for (let e = 0; e < 3; e++) { const A = al(n), B = al(n), k = b.boy[e] / 16383; for (let i = 0, v = 0; i < n; i++) { const z = A[i] | B[i] << 8; v += z & 1 ? -(z + 1 >> 1) : z >> 1; yer[i * 3 + e] = b.alt[e] + v * k; } }
-  for (let e = 0; e < 3; e++) { const A = al(n); for (let i = 0, v = 0; i < n; i++) { v = v + A[i] << 24 >> 24; nor[i * 4 + e] = v * 2; } }
-  for (let e = 0; e < 4; e++) { const A = al(n); for (let i = 0, v = 0; i < n; i++) { v = v + A[i] & 255; renk[i * 4 + e] = v * 4.047; } }
-  for (let e = 0; e < 4; e++) { const A = al(n); for (let i = 0; i < n; i++) ki[i * 4 + e] = A[i]; }
-  ka.fill(255); for (let e = 1; e < 4; e++) { const A = al(n); for (let i = 0; i < n; i++) { const w = A[i] * 17; ka[i * 4 + e] = w; ka[i * 4] -= w; } }
-  { const A = al(m), B = al(m); for (let i = 0, t = 0; i < m; i++) { const k = A[i] | B[i] << 8; yuz[i] = k ? t - k : t++; } }
-  return Object.assign(b, { yer, nor, renk, ki, ka, yuz });
+  const tampon = await r.arrayBuffer();
+  if (!isci) return ac(tampon);
+  return new Promise((tamam, hata) => { bekleyen.set(++no, { tampon, tamam, hata }); isci.postMessage([no, tampon]); });
 }
 
+// Gürültü bir kez hesaplanıp üç boyutlu dokuya yazılır: rgb eğim, a değer. Piksel başına 40 hesap yerine 3 okuma.
+const gurT = { value: null };
+function gurultuDoku() {
+  const L = 16, K = 4, N = L * K, h = new Float32Array(L ** 3), d = new Uint8Array(N ** 3 * 4); let s = 12345, o = 0;
+  for (let i = 0; i < h.length; i++) h[i] = (s = s * 16807 % 2147483647) / 2147483647;
+  const H = (x, y, z) => h[((z % L) * L + y % L) * L + x % L], w = [], dw = []; for (let i = 0; i < K; i++) { const f = (i + .5) / K; w[i] = f * f * (3 - 2 * f); dw[i] = 6 * f * (1 - f); }
+  for (let z = 0; z < L; z++) for (let c = 0; c < K; c++) for (let y = 0; y < L; y++) for (let b = 0; b < K; b++) for (let x = 0; x < L; x++) {
+    const v = w[b], u = w[c], A = H(x, y, z), B = H(x + 1, y, z), C = H(x, y + 1, z), D = H(x + 1, y + 1, z), E = H(x, y, z + 1), F = H(x + 1, y, z + 1), G = H(x, y + 1, z + 1), I = H(x + 1, y + 1, z + 1);
+    const a0 = A + (C - A) * v, a1 = E + (G - E) * v, b0 = B + (D - B) * v, b1 = F + (I - F) * v, sol = a0 + (a1 - a0) * u, sag = b0 + (b1 - b0) * u;
+    const ys = (C - A) + (G - E - C + A) * u, yg = (D - B) + (I - F - D + B) * u, zs = a1 - a0, zg = b1 - b0;
+    for (let a = 0; a < K; a++) { const q = w[a]; d[o++] = 127.5 + 85 * dw[a] * (sag - sol); d[o++] = 127.5 + 85 * dw[b] * (ys + (yg - ys) * q); d[o++] = 127.5 + 85 * dw[c] * (zs + (zg - zs) * q); d[o++] = 255 * (sol + (sag - sol) * q); }
+  }
+  const t = new THREE.Data3DTexture(d, N, N, N); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.needsUpdate = true;
+  return t;
+}
 const GURULTU = `
-  float ks(vec3 p){p=fract(p*.3183099+vec3(.71,.113,.419));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-  float gr(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
-    return mix(mix(mix(ks(i),ks(i+vec3(1,0,0)),f.x),mix(ks(i+vec3(0,1,0)),ks(i+vec3(1,1,0)),f.x),f.y),
-      mix(mix(ks(i+vec3(0,0,1)),ks(i+vec3(1,0,1)),f.x),mix(ks(i+vec3(0,1,1)),ks(i+vec3(1,1,1)),f.x),f.y),f.z);}
-  // Gürültü ve eğimi birlikte: kabartma, ekran çözünürlüğünden bağımsız pürüzsüz kalır
-  vec4 gre(vec3 x){vec3 i=floor(x),w=fract(x),u=w*w*(3.-2.*w),du=6.*w*(1.-w);
-    float a=ks(i),b=ks(i+vec3(1,0,0)),c=ks(i+vec3(0,1,0)),d=ks(i+vec3(1,1,0)),e=ks(i+vec3(0,0,1)),f=ks(i+vec3(1,0,1)),g=ks(i+vec3(0,1,1)),h=ks(i+vec3(1,1,1));
-    float k1=b-a,k2=c-a,k3=e-a,k4=a-b-c+d,k5=a-c-e+g,k6=a-b-e+f,k7=-a+b+c-d+e-f-g+h;
-    return vec4(du*vec3(k1+k4*u.y+k6*u.z+k7*u.y*u.z,k2+k5*u.z+k4*u.x+k7*u.z*u.x,k3+k6*u.x+k5*u.y+k7*u.x*u.y),a+k1*u.x+k2*u.y+k3*u.z+k4*u.x*u.y+k5*u.y*u.z+k6*u.z*u.x+k7*u.x*u.y*u.z);}`;
+  uniform highp sampler3D gurT;
+  float gr(vec3 x){return texture(gurT,x*.0625).a;}
+  vec4 gre(vec3 x){vec4 t=texture(gurT,x*.0625);return vec4(t.xyz*3.-1.5,t.a);}`;
 
 // Deri: gözenek kabartması, ortam gölgesi, ışığın deriden kızıl sızması
 // Malzeme türler arasında paylaşılır: gölgelendirici bir kez derlenir, geçişler takılmaz.
@@ -48,10 +55,11 @@ export function deri({ puruz = .55, gozenek = 60, kabart = .5, sizma = '#a02a18'
   return m;
 }
 function deriYap(isilti) {
+  gurT.value ||= gurultuDoku();
   const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, metalness: 0, clearcoat: .3, clearcoatRoughness: .45, envMapIntensity: .75 });
   m.userData.kalici = true;
   m.customProgramCacheKey = () => 'deri' + isilti;
-  const u = m.userData.u = { sizma: { value: new THREE.Color() }, sizmaGuc: { value: 0 }, gozenek: { value: 60 }, kabart: { value: .1 }, guc: { value: 0 }, zaman: { value: 0 }, isik: { value: new THREE.Vector3(-.5, .65, .6).normalize() } };
+  const u = m.userData.u = { sizma: { value: new THREE.Color() }, sizmaGuc: { value: 0 }, gozenek: { value: 60 }, kabart: { value: .1 }, gurT, guc: { value: 0 }, zaman: { value: 0 }, isik: { value: new THREE.Vector3(-.5, .65, .6).normalize() } };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float ao;varying float vAo;varying vec3 vIlk;varying mat3 vDon;')
@@ -125,14 +133,14 @@ const { cos, sin } = Math;
 
 // Bakan, kırpan göz. Doku küreye önden izdüşürülür.
 export function goz(x) {
-  const kok = new THREE.Group(), g = new THREE.SphereGeometry(x.r, 28, 20), p = g.attributes.position, uv = g.attributes.uv;
+  const kok = new THREE.Group(), g = new THREE.SphereGeometry(x.r, 24, 16), p = g.attributes.position, uv = g.attributes.uv;
   for (let i = 0; i < p.count; i++) { const z = p.getZ(i) / x.r, a = Math.acos(THREE.MathUtils.clamp(z, -1, 1)) / 1.75, l = Math.hypot(p.getX(i), p.getY(i)) || 1; uv.setXY(i, .5 + p.getX(i) / l * a * .5, .5 + p.getY(i) / l * a * .5); }
   const kure = new THREE.Mesh(g, sakla(gozM, [x.renk, x.renk2, x.bebek, x.ak, x.yatik].join(), () => new THREE.MeshPhysicalMaterial({ map: irisDoku(x), roughness: .22, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1 })));
   const on = new THREE.Vector3(...x.on), ust = new THREE.Vector3(...x.ust);
   const evM = new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(ust, on).normalize(), new THREE.Vector3().crossVectors(on, new THREE.Vector3().crossVectors(ust, on).normalize()), on);
   kok.quaternion.setFromRotationMatrix(evM);
   const kM = sakla(kapakM, x.kapak || '#8a5a48', () => new THREE.MeshStandardMaterial({ color: x.kapak || '#8a5a48', roughness: .6 }));
-  const kap = b => { const m = new THREE.Mesh(new THREE.SphereGeometry(x.r * 1.03, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), kM); m.userData.b = b; kok.add(m); return m; };
+  const kap = b => { const m = new THREE.Mesh(new THREE.SphereGeometry(x.r * 1.03, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2), kM); m.userData.b = b; kok.add(m); return m; };
   const ustK = kap(1), altK = kap(-1);
   kok.add(kure);
   const h = { kok, kure, r: x.r, acik: x.kapali ? 0 : 1, hedefAcik: x.kapali ? 0 : 1, bak: new THREE.Quaternion(), aci: x.aci || [1.05, .75] };

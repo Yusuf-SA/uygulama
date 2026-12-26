@@ -7,16 +7,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1a1420">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500&family=Mukta:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500&family=Mukta:wght@400;600&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/uygulama.css">
-<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
-<link rel="modulepreload" href="js/vendor/three.module.min.js">
-<link rel="modulepreload" href="js/vendor/three.core.min.js">
+<script type="importmap">{"imports":{"three":"./js/vendor/three.min.js"}}</script>
+<link rel="modulepreload" href="js/vendor/three.min.js">
 <link rel="modulepreload" href="js/uygulama.js">
 <link rel="modulepreload" href="js/beden.js">
 <link rel="modulepreload" href="js/turler.js">
-<script>/* Açılacak türün verisini, kod inerken istemeye başla */
-{ const t = location.hash.slice(1).replace(/[^a-z-]/g, '') || 'yildiz-insani'; if (t !== 'gravital') document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href: `veri/${t}.json` })); }</script>
+<link rel="modulepreload" href="js/ac.js">
+<link rel="modulepreload" href="js/isik.js">
+<link rel="modulepreload" href="js/dondur.js">
+<link rel="modulepreload" href="js/ses.js">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="veri/studyo.json">
+<script>/* Açılacak türün verisini ve hareket dosyasını, ana kod inerken istemeye başla */
+{ const t = location.hash.slice(1).replace(/[^a-z-]/g, '') || 'yildiz-insani', ek = o => document.head.append(Object.assign(document.createElement('link'), o));
+  if (t !== 'gravital') ek({ rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href: `veri/${t}.json` });
+  ek({ rel: 'modulepreload', href: `js/modeller/${/^(yildiz-insani|qu|titan|mantelop|koloni|pterosapien|gravital|asteromorf)$/.test(t) ? t : 'digerleri'}.js` }); }</script>
 </head>
 <body>
 <div id="zemin" aria-hidden="true"><i></i><i></i></div>
