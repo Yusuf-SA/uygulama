@@ -17,6 +17,43 @@ $('dunyalar').append(...DUNYALAR.map(d => {
   kartlar.className = 'kartlar';
   return yap('section', yap('h2', d.ad), kartlar);
 }));
+// Dünya menüsü: dokununca o dünyaya kayar, kaydırdıkça bulunulan dünyayı gösterir
+const bolumler = [...$('dunyalar').children], azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let secili = -1, kilit = false; // kilit: menüden seçilince, kullanıcı yeniden kaydırana dek seçim değişmez
+function sec(i) {
+  if (i === secili) return;
+  dugmeler[secili]?.removeAttribute('aria-current');
+  dugmeler[secili = i].setAttribute('aria-current', 'true');
+  const b = dugmeler[i], m = $('menu');
+  const sol = b.offsetLeft - (m.clientWidth - b.offsetWidth) / 2;
+  m.scrollTo({ left: sol, behavior: azHareket || Math.abs(sol - m.scrollLeft) > m.clientWidth ? 'auto' : 'smooth' });
+}
+const dugmeler = DUNYALAR.map((d, i) => {
+  const b = yap('button', d.ad);
+  b.type = 'button';
+  b.onclick = () => {
+    kilit = true;
+    sec(i);
+    const h = bolumler[i].firstChild;
+    h.tabIndex = -1;
+    h.focus({ preventScroll: true });
+    // Yakındaysa kay, uzaktaysa beklemeden git
+    const uzak = Math.abs(bolumler[i].getBoundingClientRect().top) > innerHeight * 1.5;
+    bolumler[i].scrollIntoView({ block: 'start', behavior: azHareket || uzak ? 'auto' : 'smooth' });
+  };
+  return b;
+});
+$('menu').append(...dugmeler);
+function neredeyim() {
+  if (kilit) return;
+  const e = $('ev'), sinir = $('menu').getBoundingClientRect().bottom + 60;
+  const sonda = e.scrollTop > 0 && e.scrollTop + e.clientHeight >= e.scrollHeight - 4;
+  sec(sonda ? bolumler.length - 1 : Math.max(0, bolumler.filter(b => b.getBoundingClientRect().top <= sinir).length - 1));
+}
+for (const olay of ['pointerdown', 'wheel', 'keydown']) $('ev').addEventListener(olay, () => { kilit = false; }, { passive: true });
+$('ev').addEventListener('scroll', neredeyim, { passive: true });
+neredeyim();
+
 const MODELLER = DUNYALAR.flatMap(d => d.modeller.map(m => ({ ...m, kaynak: d.ad })));
 
 let gorsel = null, sonKart = null;

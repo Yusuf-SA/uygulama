@@ -53,9 +53,17 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #ses{z-index:1}
 /* Ana ekran */
 #ev{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#17231a;
-  padding:calc(var(--ust) + clamp(22px,5vh,48px)) var(--yan) calc(var(--alt) + 28px)}
+  padding:0 var(--yan) calc(var(--alt) + 28px)}
+#ev h1{padding-top:calc(var(--ust) + clamp(22px,5vh,48px))}
 #ev h1,#dunyalar{max-width:1080px;margin:0 auto}
-#dunyalar section{margin-top:34px}
+/* Dünya menüsü: başlığın altında başlar, kaydırınca üstte kalır */
+#menu{position:sticky;top:0;z-index:2;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;
+  margin:calc(10px - var(--ust)) calc(-1*var(--yan)) 0;padding:calc(var(--ust) + 8px) max(var(--yan),50% - 540px) 8px;background:#17231a}
+#menu::-webkit-scrollbar{display:none}
+#menu button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:#26362a;font-weight:500;white-space:nowrap}
+#menu [aria-current]{background:var(--vurgu);color:var(--vurgu-ink)}
+#dunyalar section{margin-top:34px;scroll-margin-top:calc(var(--ust) + 76px)}
+#dunyalar h2:focus{outline:none}
 #dunyalar section:first-child{margin-top:20px}
 #dunyalar h2{font-size:25px;color:var(--vurgu);margin:0 0 12px}
 .kartlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:12px}
