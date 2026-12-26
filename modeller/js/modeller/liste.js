@@ -21,6 +21,29 @@ export const DUNYALAR = [
     { id: 'palantir', ad: 'Palantir', yukle: () => import('./palantir.js') },
     { id: 'evenstar', ad: 'Evenstar', yukle: () => import('./evenstar.js') },
   ] },
+  { ad: 'Harry Potter', modeller: [
+    { id: 'altin-snitch', ad: 'Altın Snitch', yukle: () => import('./altin-snitch.js') },
+    { id: 'asa', ad: 'Harry’nin Asası', yukle: () => import('./asa.js') },
+    { id: 'zaman-dondurucu', ad: 'Zaman Döndürücü', yukle: () => import('./zaman-dondurucu.js') },
+  ] },
+  { ad: 'Yıldız Savaşları', modeller: [
+    { id: 'isin-kilici', ad: 'Işın Kılıcı', yukle: () => import('./isin-kilici.js') },
+    { id: 'x-wing', ad: 'X-Wing', yukle: () => import('./x-wing.js') },
+    { id: 'vader-kaski', ad: 'Vader’ın Kaskı', yukle: () => import('./vader-kaski.js') },
+  ] },
+  { ad: 'Marvel', modeller: [
+    { id: 'thor-cekici', ad: 'Thor’un Çekici', yukle: () => import('./thor-cekici.js') },
+    { id: 'kalkan', ad: 'Kalkan', yukle: () => import('./kalkan.js') },
+    { id: 'ark-reaktoru', ad: 'Ark Reaktörü', yukle: () => import('./ark-reaktoru.js') },
+  ] },
+  { ad: 'Geleceğe Dönüş', modeller: [
+    { id: 'delorean', ad: 'DeLorean', yukle: () => import('./delorean.js') },
+    { id: 'ucan-kaykay', ad: 'Uçan Kaykay', yukle: () => import('./ucan-kaykay.js') },
+  ] },
+  { ad: 'Top Gun', modeller: [
+    { id: 'f-14', ad: 'F-14 Tomcat', yukle: () => import('./f-14.js') },
+    { id: 'pilot-kaski', ad: 'Pilot Kaskı', yukle: () => import('./pilot-kaski.js') },
+  ] },
   { ad: 'Esrarengiz Kasaba', modeller: [
     { id: 'gunluk-3', ad: 'Günlük 3', yukle: () => import('./gunluk-3.js') },
     { id: 'dipper-sapkasi', ad: 'Dipper’ın Şapkası', yukle: () => import('./dipper-sapkasi.js') },
@@ -33,15 +56,32 @@ export const DUNYALAR = [
     { id: 'daisy', ad: 'Eşek Daisy', yukle: () => import('./daisy.js') },
     { id: 'darwin-akvaryumu', ad: 'Darwin’in Akvaryumu', yukle: () => import('./darwin-akvaryumu.js') },
   ] },
-  { ad: 'Marvel', modeller: [
-    { id: 'thor-cekici', ad: 'Thor’un Çekici', yukle: () => import('./thor-cekici.js') },
-    { id: 'kalkan', ad: 'Kalkan', yukle: () => import('./kalkan.js') },
-    { id: 'ark-reaktoru', ad: 'Ark Reaktörü', yukle: () => import('./ark-reaktoru.js') },
+  { ad: 'Adventure Time', modeller: [
+    { id: 'finn-kilici', ad: 'Finn’in Kılıcı', yukle: () => import('./finn-kilici.js') },
+    { id: 'buz-taci', ad: 'Buz Kral’ın Tacı', yukle: () => import('./buz-taci.js') },
   ] },
-  { ad: 'Yıldız Savaşları', modeller: [
-    { id: 'isin-kilici', ad: 'Işın Kılıcı', yukle: () => import('./isin-kilici.js') },
+  { ad: 'Ben 10', modeller: [
+    { id: 'omnitrix', ad: 'Omnitrix', yukle: () => import('./omnitrix.js') },
+    { id: 'plumber-rozeti', ad: 'Tesisatçı Rozeti', yukle: () => import('./plumber-rozeti.js') },
   ] },
-  { ad: 'Harry Potter', modeller: [
-    { id: 'altin-snitch', ad: 'Altın Snitch', yukle: () => import('./altin-snitch.js') },
+  { ad: 'Phineas ve Ferb', modeller: [
+    { id: 'perry-sapkasi', ad: 'Perry’nin Şapkası', yukle: () => import('./perry-sapkasi.js') },
+    { id: 'inator', ad: 'Küçült-inatör', yukle: () => import('./inator.js') },
+  ] },
+  { ad: 'SüngerBob', modeller: [
+    { id: 'yengec-burger', ad: 'Yengeç Burger', yukle: () => import('./yengec-burger.js') },
+    { id: 'ananas-ev', ad: 'Ananas Ev', yukle: () => import('./ananas-ev.js') },
+  ] },
+  { ad: 'Rick ve Morty', modeller: [
+    { id: 'portal-silahi', ad: 'Portal Silahı', yukle: () => import('./portal-silahi.js') },
+    { id: 'plumbus', ad: 'Plumbus', yukle: () => import('./plumbus.js') },
+  ] },
+  { ad: 'Minecraft', modeller: [
+    { id: 'elmas-kazma', ad: 'Elmas Kazma', yukle: () => import('./elmas-kazma.js') },
+    { id: 'creeper', ad: 'Creeper', yukle: () => import('./creeper.js') },
+  ] },
+  { ad: 'Zelda', modeller: [
+    { id: 'master-sword', ad: 'Master Sword', yukle: () => import('./master-sword.js') },
+    { id: 'hylia-kalkani', ad: 'Hylia Kalkanı', yukle: () => import('./hylia-kalkani.js') },
   ] },
 ];

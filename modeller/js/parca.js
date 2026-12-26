@@ -132,3 +132,129 @@ export const kalemYukle = () => Promise.race([
   document.fonts.load(`40px ${KALEM}`, 'ABCĞİŞğışöü').catch(() => {}),
   new Promise(r => setTimeout(r, 2000)),
 ]);
+
+// Kısa yoldan parça ekleyici: ekle(geometri, malzeme, x, y, z, üst grup)
+export const ekleyici = kok => (g, m, x = 0, y = 0, z = 0, ust = kok) => {
+  const o = new THREE.Mesh(g, m);
+  o.position.set(x, y, z);
+  ust.add(o);
+  return o;
+};
+
+// Nokta listesinden ya da THREE.Shape'ten pahlı levha, z'de ortalı. `egri`: noktalardan yumuşak eğri geçer
+export function levha(nokta, kalin, pah = 0.01, egri = false) {
+  const v = nokta instanceof THREE.Shape ? null : nokta.map(([x, y]) => new THREE.Vector2(x, y));
+  const s = !v ? nokta : egri ? new THREE.Shape(new THREE.SplineCurve([...v, v[0]]).getPoints(v.length * 8)) : new THREE.Shape(v);
+  return new THREE.ExtrudeGeometry(s, { depth: kalin - 2 * pah, bevelSize: pah, bevelOffset: -pah, bevelThickness: pah, bevelSegments: 2 }).translate(0, 0, -kalin / 2 + pah);
+}
+// Yandan görünüşü ([z, y]) x boyunca uzatır
+export const yandan = (nokta, en, pah = 0.025) => levha(nokta, en, pah).rotateY(-Math.PI / 2);
+
+// İki nokta arasında çubuk
+export function cubuk(a, b, r, r2 = r, kenar = 14) {
+  const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), g = new THREE.CylinderGeometry(r2, r, d.length(), kenar).translate(0, d.length() / 2, 0);
+  return g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())).translate(A.x, A.y, A.z);
+}
+// Noktalardan geçen boru
+export const boru = (nokta, r, parca = 40, kapali = false, kenar = 10) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(nokta.map(p => new THREE.Vector3(...p)), kapali), parca, r, kenar, kapali);
+
+// Gövde: z'si artan kesitlerin arasını doldurur. Her kesit aynı sayıda [x, y, z] noktasıdır, önden bakınca saat yönünün tersine.
+export function kesitler(dilim, yumusak = false) {
+  const n = dilim[0].length, yer = [], uv = [], yuz = [];
+  dilim.forEach((d, i) => { for (let j = 0; j <= n; j++) { yer.push(...d[j % n]); uv.push(j / n, d[0][2]); if (i && j < n) { const a = (i - 1) * (n + 1) + j; yuz.push(a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1); } } });
+  for (const [i, ters] of [[0, 1], [dilim.length - 1, 0]]) {
+    const m = yer.length / 3, d = dilim[i];
+    yer.push(...[0, 1, 2].map(e => d.reduce((t, p) => t + p[e], 0) / n)); uv.push(.5, d[0][2]);
+    for (const p of d) { yer.push(...p); uv.push(.5, p[2]); }
+    for (let j = 0; j < n; j++) { const a = m + 1 + j, b = m + 1 + (j + 1) % n; yuz.push(m, ters ? b : a, ters ? a : b); }
+  }
+  let g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(yer, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(yuz);
+  if (!yumusak) g = g.toNonIndexed();
+  g.computeVertexNormals();
+  return g;
+}
+// Köşeleri kırık dikdörtgen kesit: w yarı genişlik, alt/üst y
+export function okt(z, w, alt, ust, p = 0.35, x = 0) {
+  const c = Math.min(w, (ust - alt) / 2) * p;
+  return [[w, alt + c], [w, ust - c], [w - c, ust], [c - w, ust], [-w, ust - c], [-w, alt + c], [c - w, alt], [w - c, alt]].map(([a, b]) => [a + x, b, z]);
+}
+
+// Eğri boyunca zincir
+export function zincir(nokta, adet, malzeme, r = 0.036) {
+  const e = new THREE.CatmullRomCurve3(nokta.map(p => new THREE.Vector3(...p))), M = new THREE.Object3D(), Y = new THREE.Vector3(0, 1, 0);
+  const z = new THREE.InstancedMesh(new THREE.TorusGeometry(r, r * .27, 6, 18).scale(1, 1.45, 1), malzeme, adet);
+  for (let i = 0; i < adet; i++) { const t = (i + .5) / adet; e.getPointAt(t, M.position); M.quaternion.setFromUnitVectors(Y, e.getTangentAt(t)); M.rotateY(i % 2 * Math.PI / 2); M.updateMatrix(); z.setMatrixAt(i, M.matrix); }
+  return z;
+}
+
+// Hep kameraya dönük yuvarlak ışık. hale.ayarla(güç, boy)
+export function hale(renk, boy = 1, cekirdek = 0.35) {
+  const m = new THREE.ShaderMaterial({
+    uniforms: { guc: { value: 0 }, boy: { value: boy }, renk: { value: new THREE.Color().setStyle(renk, THREE.LinearSRGBColorSpace) } },
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `uniform float boy;varying vec2 p;void main(){p=position.xy;vec4 m=modelViewMatrix*vec4(0.,0.,0.,1.);m.xy+=p*boy;gl_Position=projectionMatrix*m;}`,
+    fragmentShader: `uniform float guc;uniform vec3 renk;varying vec2 p;void main(){float r=length(p),d=exp(-r*r*5.)*.55+exp(-r*r*60.)*${cekirdek.toFixed(2)}*2.;gl_FragColor=vec4(mix(renk,vec3(1.),exp(-r*r*40.)*.85),min(d*guc*smoothstep(1.,.6,r),1.));}`,
+  });
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m);
+  o.frustumCulled = false; o.renderOrder = 5; o.visible = false;
+  o.ayarla = (guc, b = boy) => { m.uniforms.guc.value = guc; m.uniforms.boy.value = b; o.visible = guc > 0.01; };
+  return o;
+}
+
+// Yerel +y yönünde yanan alev; y ekseni çevresinde kameraya döner. alev.ayarla(zaman, güç)
+export function alev({ boy, en, dis = '#ff5a10', ic = '#ffd766', hiz = 1, sivri = 1 }) {
+  const c = r => ({ value: new THREE.Color().setStyle(r, THREE.LinearSRGBColorSpace) });
+  const m = new THREE.ShaderMaterial({
+    uniforms: { zaman: { value: 0 }, guc: { value: 0 }, dis: c(dis), ic: c(ic) }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    vertexShader: `uniform float guc;varying vec2 p;void main(){p=vec2(position.x,position.y+.5);
+      vec3 a=(modelViewMatrix*vec4(0.,p.y*${boy.toFixed(3)}*(.35+.65*guc),0.,1.)).xyz,e=normalize((modelViewMatrix*vec4(0.,1.,0.,0.)).xyz);
+      vec3 y=cross(e,normalize(-a));float l=length(y);y=l>.05?y/l:vec3(1.,0.,0.);
+      gl_Position=projectionMatrix*vec4(a+y*p.x*${(en * 2).toFixed(3)}*length((modelMatrix*vec4(0.,1.,0.,0.)).xyz),1.);}`,
+    fragmentShader: `uniform float zaman,guc;uniform vec3 dis,ic;varying vec2 p;
+      float h(vec2 v){return fract(sin(dot(v,vec2(127.1,311.7)))*43758.5);}
+      float n(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
+      void main(){float z=zaman*${hiz.toFixed(2)};vec2 q=vec2(p.x*7.,p.y*3.5-z*3.);
+      float k=n(q)*.6+n(q*2.3+5.)*.4, x=abs(p.x+(k-.5)*.28*p.y)*2.;
+      float g=pow(max(1.-p.y,0.),${sivri.toFixed(2)})*.75*smoothstep(-.02,.1,p.y);
+      float d=smoothstep(0.,.35,g-x+(k-.5)*.45);
+      gl_FragColor=vec4(mix(dis,ic,smoothstep(.35,1.,d)),d*min(guc,1.)*(1.-p.y*.6));}`,
+  });
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, 12), m);
+  o.frustumCulled = false; o.renderOrder = 4; o.visible = false;
+  o.ayarla = (z, guc) => { m.uniforms.zaman.value = z; m.uniforms.guc.value = guc; o.visible = guc > 0.01; };
+  return o;
+}
+
+// Aç/kapa eylemi: uygula(p 0-1, zaman, sn, acik). `surekli`: kapalıyken de canlandırılır
+export function acKapa({ azHareket, uygula, hiz = 3, surekli = false }) {
+  let acik = false, p = 0;
+  uygula(0, 1, 0, false);
+  return {
+    degistir(d) { acik = d; if (azHareket) uygula(p = +d, 1, 0, d); },
+    guncelle(sn, z) {
+      if (azHareket) return false;
+      const eski = p;
+      p = THREE.MathUtils.damp(p, +acik, hiz, sn);
+      if (!acik && p < 0.002) p = 0;
+      if (!surekli && !acik && !p && !eski) return false;
+      uygula(p, z, sn, acik);
+      return true;
+    },
+  };
+}
+// Bir kerelik eylem: uygula(t 0-1, sn, zaman) süre boyunca, sonunda uygula(0)
+export function birKez({ sure, uygula, eylemKapat }) {
+  let t = -1;
+  uygula(0, 0, 0);
+  return {
+    degistir(d) { if (d && t < 0) t = 0; },
+    guncelle(sn, z) {
+      if (t < 0) return false;
+      t += sn / sure;
+      if (t >= 1) { t = -1; uygula(0, 0, z); eylemKapat(); } else uygula(t, sn, z);
+      return true;
+    },
+  };
+}
+export const yumus = (a, b, x) => THREE.MathUtils.smoothstep(x, a, b);

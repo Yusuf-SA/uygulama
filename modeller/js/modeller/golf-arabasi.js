@@ -1,11 +1,6 @@
 import * as THREE from 'three';
-import { pahliKutu, kivilcimlar } from '../parca.js';
+import { pahliKutu, kivilcimlar, yandan } from '../parca.js';
 
-// Yandan görünüş çizgisini ene doğru uzatır; araba +z yönüne bakar
-function yandan(nokta, en, pah = .025, egri = false) {
-  const v = nokta.map(([z, y]) => new THREE.Vector2(z, y)), s = egri ? new THREE.Shape(new THREE.SplineCurve([...v, v[0]]).getPoints(80)) : new THREE.Shape(v);
-  return new THREE.ExtrudeGeometry(s, { depth: en - 2 * pah, bevelSize: pah, bevelThickness: pah, bevelSegments: 4 }).translate(0, 0, -en / 2 + pah).rotateY(-Math.PI / 2);
-}
 export function kur({ azHareket, ses }) {
   const nesne = new THREE.Group(), ic = new THREE.Group(), kasa = new THREE.Group();
   ic.position.y = -.78; nesne.add(ic); ic.add(kasa);

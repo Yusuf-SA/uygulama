@@ -12,8 +12,9 @@ Telefonda parmakla döndürülen 3D modeller. Derleme adımı yok, düz HTML/CSS
 - three.js 0.184.0, MIT (`js/vendor/three-LICENSE.txt`).
 - Yüzük ve Sting'deki harflerin çizimi: Tengwar Annatar Italic, © 2004-2005 Johan Winge. Ticari olmayan kullanım için ücretsiz.
 - Ses kayıtları (`ses/`), hepsi CC0 1.0 (kamu malı, kaynak göstermek gerekmez):
-  - `ates`, `elektrik`, `kanat`, `savrulma`, `sayfa`, `korna`, `kabarcik`, `ciyak`, `pat`, `yay`: OpenGameArt; `kilic-cek`, `metal`, `kalkan`: Kenney.
+  - `ates`, `elektrik`, `kanat`, `savrulma`, `sayfa`, `korna`, `kabarcik`, `ciyak`, `pat`, `yay`, `nefes`, `tiktak`, `buz`, `portal`, `tislama`, `lokma`, `sihir`: OpenGameArt;
+    `kilic-cek`, `metal`, `kalkan`, `lazer`, `uzay-motoru`, `patlama`, `kapi`, `tas`, `itis`, `guc-alani`, `onay`, `isin`, `vicik`: Kenney.
     İkisi de npm `game-sound-effects` paketinden.
   - `gok-gurultusu`, `parilti`, `guc-ac`, `guc-kapat`: SFX Kit by Wyzowl, npm `sfx-brain-kit` paketinden.
-- Işın kılıcı, reaktör, Sting, Palantir, Evenstar, günlük ve golf arabası uğultusu, klavyenin ezgisi ve Snitch vızıltısı kayıt değil, `js/ses.js` içinde üretilir.
-- Tek Yüzük, Sting, ışın kılıcı, altın Snitch, Mjölnir, ark reaktörü, Kaptan Amerika'nın kalkanı, Palantir, Evenstar ile Esrarengiz Kasaba, Sürekli Dizi ve Gumball eşyaları hak sahiplerinin eserleridir. Modeller kodla sıfırdan çizildi; bu bir hayran çalışmasıdır.
+- Uğultu ve vızıltıların hepsi (ışın kılıcı, reaktör, Sting, golf arabası, portal silahı, Master Sword...), klavyenin ezgisi ve Snitch vızıltısı kayıt değil, `js/ses.js` içinde üretilir.
+- Tek Yüzük, Sting, ışın kılıcı, altın Snitch, Mjölnir, ark reaktörü, Kaptan Amerika'nın kalkanı, Palantir, Evenstar ile `liste.js` içindeki öteki bütün film, dizi ve oyun eşyaları hak sahiplerinin eserleridir. Modeller kodla sıfırdan çizildi; bu bir hayran çalışmasıdır.
