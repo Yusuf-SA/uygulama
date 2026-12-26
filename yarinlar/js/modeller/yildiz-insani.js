@@ -23,11 +23,11 @@ function harita() {
 export function kur({ kamera, veri, ses }) {
   const b = bedenKur(veri, deri({ puruz: .5, gozenek: 85, kabart: .5, parlak: .25, sizmaGuc: .6 }));
   const { k } = b, bak = bakisKur(b.gozler, kamera, { sinir: .4 }), h = harita();
-  b.ag.position.y = .1; h.grup.position.y = .62; h.grup.rotation.set(.16, 0, .12);
+  b.ag.position.y = .04; h.grup.position.y = .1; h.grup.scale.setScalar(.92); h.grup.rotation.set(.16, 0, .12);
   b.nesne.add(h.grup);
   let ac = 0, hedef = 0, ug = null;
   return {
-    nesne: b.nesne, yaricap: 1.75, durus: [.04, -.42, 0],
+    nesne: b.nesne, yaricap: 1.34, durus: [.02, -.42, 0],
     zemin: 'radial-gradient(46vmax 46vmax at 82% 22%,#e8a27a 0,#b0574a 30%,transparent 62%),linear-gradient(#3a2440,#7a3e4c 48%,#2c1b30 78%,#140d1a)',
     zemin2: 'radial-gradient(70vmax 60vmax at 50% 40%,#28558a 0,#17284f 45%,transparent 80%),#0a0e22',
     isik: { renk: '#ffe9d4', guc: 3, arka: '#7fb4ff', arkaGuc: 3 },
@@ -35,9 +35,10 @@ export function kur({ kamera, veri, ses }) {
     sesVer(a) { ug?.dur(.5); ug = null; if (a) { ses.cal('parilti', { guc: .5, hiz: .7 }); ug = ses.ugultu({ teller: [['sine', 110, .3], ['sine', 164.8, .2], ['sine', 220.7, .14], ['triangle', 329.6, .05]], suz: 900, titre: [.2, .3] }); ug.guc(.22, 1); } },
     guncelle(sn, t) {
       ac = damp(ac, hedef, 1.8, sn); h.u.ac.value = ac; h.u.zaman.value = t; h.grup.visible = ac > .005; h.grup.rotation.y = t * .09;
-      k.govde.scale.set(1, 1 + Math.sin(t * 1.3) * .006, 1 + Math.sin(t * 1.3) * .012);
-      k.boyun.rotation.set(Math.sin(t * .6) * .02 - ac * .05, Math.sin(t * .37) * .07, 0);
-      k.bas.rotation.set(Math.sin(t * .6 + 1) * .025 - ac * .09, Math.sin(t * .37 + .4) * .1, Math.sin(t * .29) * .035);
+      k.gogus.scale.set(1, 1 + Math.sin(t * 1.3) * .006, 1 + Math.sin(t * 1.3) * .014); k.gogus.rotation.y = Math.sin(t * .31) * .04;
+      k.boyun.rotation.set(Math.sin(t * .6) * .02 - ac * .08, Math.sin(t * .37) * .1, 0);
+      k.bas.rotation.set(Math.sin(t * .6 + 1) * .025 - ac * .12, Math.sin(t * .37 + .4) * .14, Math.sin(t * .29) * .04);
+      for (const [y, x] of [['L', 1], ['R', -1]]) { k['kol' + y].rotation.set(Math.sin(t * .7 + x) * .02 - ac * .25, 0, x * ac * .3); k['onkol' + y].rotation.set(0, x * ac * .5, 0); k['el' + y].rotation.x = Math.sin(t * .9 + x) * .05; }
       bak(sn);
       return true;
     },

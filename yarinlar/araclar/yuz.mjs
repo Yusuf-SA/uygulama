@@ -36,3 +36,10 @@ export function yuz(s, a = {}) {
     });
   });
 }
+// Derinin içine gömülü tek göz: kapak kabartısı + aralık + küre. `on` bakış yönü, `ara` aralığın yüksekliği.
+export function gozYap(s, c, g, { on = [0, 0, 1], ara = .62, sis = 1.2, k = .07, egim = 0, ek = {} } = {}) {
+  const m = Math.hypot(...on), u = on.map(q => q / m);
+  s.kure(c, g * sis, { k });
+  s.elips(c.map((q, i) => q + u[i] * g), [g * .93, g * ara, g * .85], { oy: true, k: .012, donme: [-Math.asin(u[1]), Math.atan2(u[0], u[2]), egim] });
+  s.goz(c, g, { on: u, ek });
+}

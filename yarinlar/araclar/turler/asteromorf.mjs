@@ -1,36 +1,24 @@
-import { yuz } from '../yuz.mjs';
-import { fbm, gur, yum, boyaKat, hex } from '../yontu.mjs';
-// Asteromorf: beyni bedenini aşmış, uzuvları ince uzun parmaklara dönüşmüş
-export default s => {
-  s.hucre = .025; s.sik = [{ konum: [0, .02, .5], r: .24, hucre: .0145 }]; s.esneme = .06;
-  s.kemik('bas', null, [0, .5, 0]); s.kemik('govde', 'bas', [0, -.16, .0]); s.kemik('kalca', 'govde', [0, -.62, -.04]);
-  const U = { k: [[.13, -.3, .02], [.42, -.5, .16], [.52, -.92, .3]], u: [[.07, -.68, -.04], [.2, -.98, -.02], [.17, -1.36, -.14]] };
-  const X = (p, x) => [p[0] * x, p[1], p[2]];
-  s.ayna((x, y) => { for (const n in U) U[n].forEach((p, i) => s.kemik(n + (i + 1) + y, i ? n + i + y : n === 'k' ? 'govde' : 'kalca', X(p, x)));
-    for (const n in U) for (let i = 0; i < 4; i++) { const b = U[n][2], a = (i - 1.5); s.kemik(`${n}p${i}${y}`, n + '3' + y, [(b[0] + a * .02) * x, b[1] - .04, b[2]]); s.kemik(`${n}q${i}${y}`, `${n}p${i}${y}`, [(b[0] + a * .075) * x, b[1] - .3, b[2] + .08]); } });
-  const ten = '#b7a6b4', beyin = '#c39aa6';
-  s.varsay({ renk: beyin, kemik: 'bas', k: .25 }, () => {
-    s.ayna(x => { s.elips([.36 * x, .66, -.04], [.52, .56, .72]); s.elips([.42 * x, .42, -.36], [.36, .34, .36]); s.elips([.27 * x, .84, .26], [.38, .34, .4]); });
-    s.elips([0, .22, -.42], [.34, .22, .28], { k: .1 });
-  });
-  s.icinde({ konum: [0, .04, .36], olcek: .25 }, () => s.varsay({ kemik: 'bas', renk: ten }, () =>
-    yuz(s, { goz: .19, gozX: .4, gozZ: .66, ara: .5, burun: .35, agiz: .15, cene: .55, kas: .8, kulak: 0, yanak: .8, dudak: '#96707f', iris: { renk: '#cfd8e6', renk2: '#3c4a78', kapak: '#96848f', ak: '#2a2233', bebek: .3 } })));
-  s.varsay({ renk: ten, k: .08, kemik: 'govde' }, () => {
-    s.zincir([[0, .1, .08, .15], [0, -.14, .02, .085], [0, -.3, .0, .13], [0, -.48, -.02, .105], [0, -.68, -.04, .08]], { kemikler: ['bas', 'govde', 'govde', 'kalca'] });
-    s.ayna(x => { for (let i = 0; i < 4; i++) s.zincir([[.02 * x, -.26 - i * .065, .12 - i * .008, .014], [.11 * x, -.25 - i * .07, .06, .016], [.1 * x, -.22 - i * .07, -.07, .012]], { k: .03 }); });
-  });
-  s.ayna((x, y) => { for (const n in U) { const [a, b, c] = U[n].map(p => X(p, x));
-    s.varsay({ renk: ten, k: .04 }, () => {
-      s.kapsul(a, b, .05, .03, { kemik: n + '1' + y, k: .07 }); s.kure(b, .036, { kemik: n + '2' + y }); s.kapsul(b, c, .03, .02, { kemik: n + '2' + y }); s.elips(c, [.04, .05, .028], { kemik: n + '3' + y });
-      for (let i = 0; i < 4; i++) { const q = (i - 1.5) * x, u = i === 0 ? .7 : 1; s.zincir([[c[0] + q * .016, c[1] - .02, c[2], .017], [c[0] + q * .05, c[1] - .17 * u, c[2] + .05, .012], [c[0] + q * .075, c[1] - .3 * u, c[2] + .08, .014], [c[0] + q * .09, c[1] - .46 * u, c[2] + .05, .01], [c[0] + q * .08, c[1] - .6 * u, c[2] - .02, .004]], { kemikler: [`${n}p${i}${y}`, `${n}p${i}${y}`, `${n}q${i}${y}`], k: .012, ara: 3 }); }
-    }); } });
-  const kiv = (x, y, z) => { const a = Math.abs(x) + .02, v = gur(a * 2.6 + 3, y * 2.6, z * 2.6), w = gur(a * 2.6, y * 2.6 + 9, z * 2.6 + 4); return Math.sin(a * 17 + v * 6.5) * .5 + Math.sin(y * 13 + z * 15 + w * 7) * .5; };
-  const bol = (x, y, z) => yum(.18, .42, y + yum(.2, .5, z) * -.12);
-  s.purus = (x, y, z) => { const b = bol(x, y, z); return b ? b * (.03 * Math.sqrt(Math.abs(kiv(x, y, z))) - .012 - .035 * yum(.022, .0, Math.abs(x))) : .003 * gur(x * 20, y * 20, z * 20); };
-  s.boya = (p, n, c, ao) => {
-    const [x, y, z] = p, b = bol(x, y, z), q = Math.sqrt(Math.abs(kiv(x, y, z)));
-    boyaKat(c, hex('#6a3f62'), b * .85 * yum(.55, .15, q)); boyaKat(c, hex('#e6c4c4'), b * .5 * yum(.7, 1, q));
-    boyaKat(c, hex('#7b8fb5'), .5 * yum(.035, 0, Math.abs(fbm(x * 3, y * 3, z * 3 + 2, 3))));
-    boyaKat(c, hex('#7a6880'), .6 * yum(-.5, -1.3, y)); boyaKat(c, hex('#5d3f5c'), .5 * yum(.6, .3, ao));
-  };
+import { gozYap } from '../yuz.mjs';
+import { gur, yum, boyaKat, hex, fbm } from '../yontu.mjs';
+// Asteromorf: ortadan ikiye ayrılan koyu beyin başlığı, kedi bebekli kocaman ak gözler, incecik dudak; minicik gövde, yere değen çöp kollar ve dallanan parmaklar
+export default s => { s.hucre = .024; s.esneme = .05; s.sik = [{ konum: [0, .72, .26], r: .36, hucre: .0165 }, { konum: [0, -.7, .25], r: .28, hucre: .016 }]; const ten = '#a6924e', bas = '#54472a';
+  s.kemik('govde', null, [0, .22, 0]); s.kemik('bas', 'govde', [0, .4, .02]); s.kemik('kalca', 'govde', [0, .04, 0]);
+  s.varsay({ renk: ten, kemik: 'bas' }, () => {
+    s.elips([0, .93, .0], [.34, .32, .33], { k: .1 }); s.elips([0, .73, .06], [.32, .2, .23], { k: .1 }); s.zincir([[0, .66, .12, .17], [0, .56, .17, .12], [0, .47, .2, .068]], { k: .1 });
+    s.ayna(x => { // başlık lobları: ortada yarık, alından kaş ucuna inen kavis
+      s.elips([.17 * x, 1.04, -.03], [.215, .25, .335], { renk: bas, k: .03 }); s.elips([.27 * x, .88, -.04], [.1, .22, .26], { renk: bas, k: .06 });
+      s.zincir([[.02 * x, .98, .325, .014], [.13 * x, .92, .32, .02], [.25 * x, .82, .25, .024], [.335 * x, .74, .12, .016]], { renk: '#85733f', k: .025, ara: 5 });
+      gozYap(s, [.2 * x, .73, .185], .138, { on: [.34 * x, -.02, .94], ara: .84, sis: 1.12, k: .05, ek: { renk: '#f0ead2', renk2: '#cfc498', kapak: '#94834a', bebek: .8, yatik: .13, ak: '#f4efdc', aci: [1.3, 1.15] } });
+      s.zincir([[.03 * x, .74, .34, .022], [.12 * x, .82, .345, .024], [.24 * x, .835, .29, .022], [.32 * x, .76, .2, .014]], { k: .03, ara: 5 }); s.elips([.1 * x, .55, .27], [.07, .05, .05], { k: .06 }); });
+    s.zincir([[0, .72, .28, .024], [0, .62, .305, .026], [0, .565, .325, .03]], { k: .03 }); s.ayna(x => { s.elips([.02 * x, .55, .365], [.02, .018, .02], { k: .015 }); s.elips([.014 * x, .535, .378], [.006, .007, .01], { oy: true, k: .005 }); });
+    s.zincir([[-.1, .515, .255, .016], [0, .492, .312, .022], [.1, .515, .255, .016]], { k: .015, renk: '#84703c' }); s.zincir([[-.09, .478, .255, .016], [0, .448, .305, .023], [.09, .478, .255, .016]], { k: .015, renk: '#84703c' }); s.zincir([[-.11, .5, .27, .004], [0, .47, .335, .007], [.11, .5, .27, .004]], { oy: true, k: .01 }); s.kapsul([0, .47, .33], [0, .425, .325], .012, .003, { k: .01, renk: '#84703c' }); });
+  s.varsay({ renk: ten, k: .05 }, () => { s.zincir([[0, .46, .06, .07], [0, .36, .03, .05], [0, .3, .01, .055]], { kemikler: ['bas'] }); s.elips([0, .22, .01], [.1, .09, .075], { kemik: 'govde' }); s.elips([0, .08, .02], [.085, .085, .075], { kemik: 'kalca' }); s.ayna(x => { s.kapsul([.03 * x, .3, .03], [.15 * x, .28, .0], .035, .045, { kemik: 'govde' }); for (let i = 0; i < 3; i++) s.zincir([[.01 * x, .17 - i * .04, .095, .008], [.08 * x, .17 - i * .045, .06, .01], [.09 * x, .19 - i * .045, -.03, .006]], { k: .015, kemikler: ['govde'] }); });
+    s.zincir([[0, .04, .04, .045], [0, -.12, .06, .032], [0, -.3, .06, .02], [0, -.36, .07, .008]], { kemikler: ['kalca'] }); });
+  s.ayna((x, y) => { s.kemik('u1' + y, 'kalca', [.05 * x, .04, .02]); s.kemik('u2' + y, 'u1' + y, [.1 * x, -.12, .1]); s.zincir([[.05 * x, .04, .02, .042], [.1 * x, -.12, .1, .032]], { renk: ten, k: .03, kemikler: ['u1' + y] }); s.zincir([[.1 * x, -.12, .1, .03], [.09 * x, -.28, .06, .022], [.07 * x, -.42, .09, .006]], { renk: ten, k: .02, kemikler: ['u2' + y] });
+    const b = [.27 * x, -.86, .1]; s.kemik('k1' + y, 'govde', [.17 * x, .28, 0]); s.kemik('k2' + y, 'k1' + y, [.24 * x, -.24, -.02]); s.kemik('k3' + y, 'k2' + y, b); s.zincir([[.16 * x, .28, 0, .048], [.22 * x, .06, -.01, .036], [.24 * x, -.24, -.02, .032]], { renk: ten, k: .04, kemikler: ['k1' + y] }); s.zincir([[.24 * x, -.24, -.02, .034], [.25 * x, -.55, .04, .026], [...b, .024]], { renk: ten, k: .03, kemikler: ['k2' + y] });
+    [[.3, .1, .1, .46, .02], [.52, .28, .24, .6, .1], [.36, .46, .4, .44, .2], [-.12, .5, -.24, .5, .32]].forEach(([dx, dz, ex, ey, ez], i) => { const p = [b[0] + dx * .5 * x, b[1] - .02, b[2] + dz * .6], q = [b[0] + dx * .95 * x, b[1] + .16 + .05 * i, b[2] + dz], u = [b[0] + (dx * .95 + (i === 3 ? -.05 : .06)) * x, b[1] + ey, b[2] + ez + .05]; s.kemik(`kp${i}${y}`, 'k3' + y, b); s.kemik(`kq${i}${y}`, `kp${i}${y}`, q);
+      s.zincir([[...b, .021], [...p, .017], [...q, .018]], { renk: ten, k: .012, ara: 4, kemikler: [`kp${i}${y}`] }); s.zincir([[...q, .018], [(q[0] + u[0]) / 2 + .03 * x, (q[1] + u[1]) / 2, (q[2] + u[2]) / 2, .015], [...u, .015]], { renk: ten, k: .008, ara: 4, kemikler: [`kq${i}${y}`] }); s.kapsul(u, [u[0] + .02 * x, u[1] + .06, u[2]], .012, .002, { renk: '#3c321a', k: .004, kemik: `kq${i}${y}` }); }); });
+  s.isaret('tepe', [0, 1.28, -.02], 'bas');
+  s.purus = (x, y, z) => { const b = y > .86 && z < .3 ? 1 : 0; return .002 * gur(x * 24, y * 24, z * 24) - .025 * yum(.022, 0, Math.abs(x)) * yum(1.0, 1.06, y) + b * .004 * Math.abs(gur(x * 13, y * 13, z * 13)); };
+  s.boya = ([x, y, z], n, c, ao) => { const k = c[0] < .56 && y > .7; boyaKat(c, hex(k ? '#2f2716' : '#5a4a22'), .7 * yum(.72, .35, ao) + .35 * yum(.05, .5, fbm(x * 7, y * 7, z * 7))); boyaKat(c, hex(k ? '#a08a50' : '#ead99a'), (k ? .15 : .45) * yum(.4, .95, n[2])); boyaKat(c, hex('#4a3a1a'), .6 * yum(-.5, -.8, y)); };
 };

@@ -42,3 +42,8 @@ export function etek(s, { ust, alt, r0, r1, renk, kemik = 'kok', yas = .8, kat =
   const M = 30; for (let i = 0; i < M; i++) { const a = i / M * Math.PI * 2, w = 1 + .06 * Math.sin(a * kat); s.kapsul([Math.sin(a) * r0, ust, Math.cos(a) * r0 * yas], [Math.sin(a) * r1 * w, alt, Math.cos(a) * r1 * yas * w], .034, .03, { kemik, renk, k: .06 }); }
 }
 export const rasgele = n => () => (n = n * 16807 % 2147483647) / 2147483647;
+// Kıl/tüy demeti: kok(i, r) → [başlangıç, yön, boy]
+export function kil(s, n, kok, { renk, kemik, kal = .02, k = .015, tohum = 7 }) {
+  const r = rasgele(tohum);
+  for (let i = 0; i < n; i++) { const [a, d, u] = kok(i, r); s.zincir([[...a, kal], [a[0] + d[0] * u * .5, a[1] + d[1] * u * .5, a[2] + d[2] * u * .5, kal * .8], [a[0] + d[0] * u, a[1] + d[1] * u - u * .12, a[2] + d[2] * u, .002]], { renk, k, ara: 2, kemikler: [typeof kemik === 'function' ? kemik(i) : kemik] }); }
+}

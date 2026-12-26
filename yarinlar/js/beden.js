@@ -181,3 +181,13 @@ export function zar(kaburga, malzeme, ince = 5) {
   return ag;
 }
 export const damp = THREE.MathUtils.damp;
+
+// Kemiğe asılı ince kıllar (bıyık, duyarga, püskül): her eğri bir nokta dizisi, `r` kök kalınlığı, uca doğru incelir
+export function killar(kemik, egriler, renk, r = .004) {
+  const M = new THREE.MeshStandardMaterial({ color: renk, roughness: .7 });
+  return egriler.map(P => {
+    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p => new THREE.Vector3(...p))), 24, r, 5), y = g.attributes.position, c = new THREE.Vector3(), q = new THREE.Vector3();
+    for (let i = 0; i <= 24; i++) { c.set(0, 0, 0); for (let j = 0; j < 5; j++) c.add(q.fromBufferAttribute(y, i * 6 + j)); c.multiplyScalar(.2); for (let j = 0; j < 6; j++) { q.fromBufferAttribute(y, i * 6 + j).sub(c).multiplyScalar(1 - i / 24 * .85).add(c); y.setXYZ(i * 6 + j, q.x, q.y, q.z); } }
+    const m = new THREE.Mesh(g, M); m.castShadow = true; kemik.add(m); return m;
+  });
+}

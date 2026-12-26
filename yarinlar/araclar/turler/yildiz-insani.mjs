@@ -1,37 +1,25 @@
-import { yuz } from '../yuz.mjs';
-import { fbm, gur, yum, boyaKat, hex } from '../yontu.mjs';
-// Yıldız İnsanı: kocaman kafatası, ince boyun, göğüs hizasında biten büst
-export default s => {
-  s.hucre = .03; s.sik = [{ konum: [0, .5, .5], r: .62, hucre: .0165 }];
-  s.kemik('govde', null, [0, -1, 0]); s.kemik('boyun', 'govde', [0, -.62, -.08]); s.kemik('bas', 'boyun', [0, -.12, -.02]);
-  const ten = '#c79a80', giysi = '#22303c';
-  s.varsay({ kemik: 'govde', renk: giysi, k: .16 }, () => {
-    s.elips([0, -1.4, -.06], [.6, .55, .32]);
-    s.ayna(x => { s.kure([.6 * x, -1.16, -.1], .165); s.kapsul([.14 * x, -.9, -.1], [.58 * x, -1.1, -.1], .11, .13); s.kapsul([.62 * x, -1.2, -.1], [.68 * x, -1.9, -.08], .155, .13, { k: .1 }); s.elips([.24 * x, -1.32, .14], [.24, .2, .12]); });
-    // dik yaka
-    for (const [y, r, q] of [[-.86, .225, .05], [-.8, .205, .045], [-.74, .195, .04]]) s.zincir(Array.from({ length: 13 }, (_, i) => { const a = i / 12 * Math.PI * 2; return [Math.sin(a) * r, y - .05 * Math.cos(a), -.09 + Math.cos(a) * r * .95, q]; }), { ara: 2, k: .025 });
-    s.elips([0, -2.25, .1], [1.5, .72, 1.3], { oy: true, k: .015 });
-  });
-  s.varsay({ kemik: 'boyun', renk: ten, k: .1 }, () => {
-    s.kapsul([0, -.95, -.1], [0, -.05, -.08], .155, .15);
-    s.ayna(x => s.kapsul([.05 * x, -.82, .08], [.2 * x, -.12, -.1], .035, .05, { k: .08 }));
-  });
-  s.icinde({ konum: [0, .36, .02], olcek: .62 }, () => s.varsay({ kemik: 'bas', renk: ten }, () => {
-    s.elips([0, .85, -.32], [1.02, .95, 1.12], { k: .35 });
-    s.ayna(x => s.elips([.55 * x, .95, -.35], [.55, .62, .8], { k: .3 }));
-    yuz(s, { goz: .2, gozX: .37, gozZ: .66, ara: .46, burun: .55, agiz: .19, cene: .8, kas: .7, kulak: .85, yanak: .85, dudak: '#a4655a', iris: { renk: '#5f8fa8', renk2: '#1d3440', kapak: '#a87a66' } });
-  }));
-  s.purus = (x, y, z) => y > -.5 ? .006 * gur(x * 9, y * 9, z * 9) * yum(.7, 1.2, y) : y < -.7 ? -.012 * Math.max(yum(.012, .002, Math.abs(Math.abs(x) - .2 - .1 * (y + 1.2))), yum(.01, .002, Math.abs(x)) * yum(-.95, -1, y)) * yum(-.92, -1, y) * yum(0, .1, z) : 0;
-  s.boya = (p, n, c, ao) => {
-    const [x, y, z] = p;
-    if (y < -.72 && c[2] > c[0]) {
-      boyaKat(c, hex('#c9a45a'), yum(.03, .02, Math.abs(Math.abs(x) - .2 - .1 * (y + 1.2))) * yum(-.95, -1, y) * yum(0, .1, z) + yum(-.715, -.7, y - .05 * z));
-      boyaKat(c, hex('#141d26'), yum(.25, .27, Math.abs(x) - .1 * (y + 1.2)) * .6);
-    } else if (y > -.7) {
-      boyaKat(c, hex('#b8604e'), .5 * yum(.25, .05, Math.hypot(x * .9, y - .17, z - .7)) + .22 * yum(.3, .1, Math.hypot(Math.abs(x) - .3, y - .2, z - .5)));
-      const d = Math.abs(fbm(x * 2.2 + 3, y * 2.2, z * 2.2, 3)); // şakak damarları
-      boyaKat(c, hex('#7d6f86'), .55 * yum(.035, .0, d) * yum(.55, .95, y));
-      boyaKat(c, hex('#8f5e4a'), .35 * yum(.15, .5, fbm(x * 7, y * 7, z * 7)));
-    }
-  };
+import { insan, etek } from '../insan.mjs';
+import { gur, yum, boyaKat, hex, fbm } from '../yontu.mjs';
+// Yıldız İnsanı: yukarı doğru genişleyen uzun kafa, yorgun yüz; kuşaklı ceket, dizde biten pantolon, çizgili çorap
+export default s => { s.hucre = .022; s.sik = [{ konum: [0, .8, .14], r: .14, hucre: .013 }]; const bez = '#d8ccb2', koyu = '#3a3630';
+  insan(s, { ten: '#a98a6c', yuzRenk: '#c9ab8a', pel: [0, .02, 0], bel: [0, .2, 0], gog: [0, .38, 0], boy: [0, .55, .01], bas: [0, .82, .05], rBoy: .046, rGog: [.15, .18, .1], rBel: [.11, .12, .085], rPel: [.12, .11, .1],
+    omuz: [.17, .47, 0], dirsek: [.27, .2, -.03], bilek: [.13, .05, .19], pYon: [-.6, -.25, .35], pUz: .11, pKal: .013, kalca: [.075, -.04, 0], diz: [.085, -.46, .03], ayak: [.09, -.88, -.03], rBut: [.07, .045, .03], ayakUz: .15, kafaBoy: .155,
+    kafaOnce: s => { s.elips([0, .62, -.12], [.86, .8, .95], { k: .4 }); s.elips([0, 1.12, -.18], [.93, .74, 1.0], { k: .5 }); },
+    kafa: { goz: .13, gozX: .36, gozZ: .72, ara: .42, burun: 1.2, agiz: .24, agizY: -.62, cene: .75, kas: .8, kulak: .9, yanak: .8, dudak: '#5a3a30', iris: { renk: '#5a4632', renk2: '#1c120a', kapak: '#a8876a', bebek: .42 } } });
+  s.varsay({ renk: bez, k: .025 }, () => {
+    s.elips([0, .37, 0], [.165, .19, .122], { kemik: 'gogus' }); s.elips([0, .18, 0], [.128, .14, .108], { kemik: 'gogus' }); s.elips([0, .02, 0], [.132, .1, .115], { kemik: 'kok' });
+    s.ayna((x, y) => { s.kapsul([.1 * x, .49, 0], [.17 * x, .47, 0], .06, .066, { kemik: 'gogus' });
+      s.zincir([[.17 * x, .47, 0, .07], [.23 * x, .33, -.02, .058], [.27 * x, .2, -.03, .054]], { kemikler: ['kol' + y] }); s.zincir([[.27 * x, .2, -.03, .054], [.21 * x, .13, .08, .05], [.15 * x, .07, .155, .046]], { kemikler: ['onkol' + y] }); s.kapsul([.16 * x, .076, .145], [.145 * x, .064, .165], .053, .053, { kemik: 'onkol' + y, k: .008 }); // kol ağzı
+      s.zincir([[.11 * x, .545, -.06, .03], [.1 * x, .5, .07, .032], [.035 * x, .36, .135, .028], [.012 * x, .24, .125, .018]], { kemikler: ['gogus'], k: .012 }); // açık yaka
+      s.zincir([[.075 * x, -.04, 0, .088], [.085 * x, -.25, .02, .08], [.087 * x, -.47, .03, .064]], { kemikler: ['but' + y], renk: '#b9a98c' }); s.kapsul([.087 * x, -.47, .03], [.087 * x, -.52, .025], .068, .066, { kemik: 'baldir' + y, renk: '#b9a98c', k: .01 });
+      s.kapsul([.09 * x, -.9, -.02], [.1 * x, -.945, .12], .045, .044, { kemik: 'ayak' + y, renk: '#e8e0cc' }); });
+    s.kapsul([-.1, .52, -.075], [.1, .52, -.075], .035, .035, { kemik: 'gogus' }); });
+  etek(s, { ust: .06, alt: -.32, r0: .115, r1: .185, renk: bez, yas: .85, kat: 5 }); s.elips([0, -.25, .2], [.028, .32, .09], { oy: true, k: .02 });
+  s.zincir(Array.from({ length: 17 }, (_, i) => { const a = i / 16 * 6.283; return [Math.sin(a) * .132, .095, Math.cos(a) * .115, .03]; }), { renk: '#a89676', k: .008, ara: 1, kemikler: ['kok'] });
+  s.elips([0, .43, .125], [.035, .13, .03], { oy: true, k: .015 });
+  s.purus = (x, y, z) => y > .56 ? 0 : .004 * gur(x * 12, y * 9, z * 12);
+  s.boya = ([x, y, z], n, c, ao) => {
+    if (y > .55) { boyaKat(c, hex('#ead9be'), .7 * yum(.88, 1, y)); boyaKat(c, hex('#8a6a50'), .6 * yum(.03, 0, Math.abs(fbm(x * 7, y * 7, z * 7, 3))) * yum(.86, .95, y)); boyaKat(c, hex('#7a5a48'), .45 * yum(.77, .7, y) * yum(.02, .1, z)); return; }
+    if (y < -.515 && y > -.9 && c[0] < .75) { boyaKat(c, hex(Math.sin(y * 62) > 0 ? '#2f2b27' : '#6a6258'), 1); return; }
+    if (c[0] > .6) { boyaKat(c, hex('#8f7f64'), .5 * yum(.75, .4, ao) + .25 * yum(.1, .5, fbm(x * 6, y * 6, z * 6))); boyaKat(c, hex(koyu), .75 * yum(.008, .003, Math.abs(x)) * yum(.02, .06, z) * yum(.35, .3, y) * yum(.1, .13, y)); } };
 };

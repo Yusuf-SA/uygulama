@@ -33,7 +33,7 @@ export class Yontu {
     this.parcalar = []; this.kemikler = []; this.gozler = []; this.noktalar = {};
     this.d = { konum: [0, 0, 0], olcek: 1, m: matris([0, 0, 0]) };
     this.v = { k: .08, renk: [.8, .6, .5], kemik: 0 };
-    this.purus = null; this.boya = null; this.hucre = .024; this.kaba = 1.15; this.sik = []; this.esneme = .06;
+    this.znSay = 0; this.purus = null; this.boya = null; this.hucre = .024; this.kaba = 1.15; this.sik = []; this.esneme = .06;
   }
   // Yerel dönüşüm içinde çalış
   icinde({ konum = [0, 0, 0], olcek = 1, donme = [0, 0, 0] }, f) {
@@ -47,7 +47,7 @@ export class Yontu {
   kemik(ad, ust, konum) { this.kemikler.push({ ad, ust: ust == null ? -1 : this.kemikNo(ust), konum: this.nokta(konum) }); }
   kemikNo(ad) { const i = this.kemikler.findIndex(k => k.ad === ad); if (i < 0) throw new Error('kemik yok: ' + ad); return i; }
   isaret(ad, p, kemik) { this.noktalar[ad] = { konum: this.nokta(p), kemik: this.coz({ kemik }).kemik }; }
-  ekle(p, s) { const v = { ...this.v, ...this.coz(s || {}) }; this.parcalar.push({ ...p, k: v.k * this.d.olcek, renk: v.renk, kemik: v.kemik, oy: !!v.oy, boyasiz: !!v.boyasiz }); }
+  ekle(p, s) { const v = { ...this.v, ...this.coz(s || {}) }; this.parcalar.push({ ...p, zn: s?.zn, k: v.k * this.d.olcek, renk: v.renk, kemik: v.kemik, oy: !!v.oy, boyasiz: !!v.boyasiz }); }
 
   kapsul(a, b, ra, rb, s) {
     const o = this.d.olcek, A = this.nokta(a), B = this.nokta(b); ra *= o; rb *= o;
@@ -65,13 +65,20 @@ export class Yontu {
       const k0 = sqrt(p * p + q * q + w * w), k1 = sqrt((p / a) ** 2 + (q / b) ** 2 + (w / e) ** 2);
       return k1 < 1e-6 ? -n : k0 * (k0 - 1) / k1; } }, s);
   }
+  // Köşesi yuvarlatılmış kutu: yarı boylar [a, b, e], köşe yarıçapı r
+  blok(c, h, r, s = {}) {
+    const o = this.d.olcek, C = this.nokta(c), m = carp(this.d.m, matris(s.donme || [0, 0, 0])), [a, b, e] = h.map(x => x * o - r * o), R = hypot(...h) * o;
+    this.ekle({ kutu: C.map(x => [x - R, x + R]), f: (x, y, z) => { const X = x - C[0], Y = y - C[1], Z = z - C[2];
+      const p = abs(m[0] * X + m[3] * Y + m[6] * Z) - a, q = abs(m[1] * X + m[4] * Y + m[7] * Z) - b, w = abs(m[2] * X + m[5] * Y + m[8] * Z) - e;
+      return hypot(max(p, 0), max(q, 0), max(w, 0)) + min(max(p, q, w), 0) - r * o; } }, s);
+  }
   // Noktalardan geçen yumuşak boru: [x, y, z, yarıçap]; kemikler: her aralık için kemik adı
-  zincir(n, { kemikler, ara = 4, ...s } = {}) {
+  zincir(n, { kemikler, renkler, ara = 4, ...s } = {}) {
     const al = i => n[kis(i, 0, n.length - 1)], cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
-    let e = n[0];
+    let e = n[0]; const zn = ++this.znSay;
     for (let i = 0; i < n.length - 1; i++) for (let j = 1; j <= ara; j++) {
       const t = j / ara, y = [0, 1, 2, 3].map(q => cr(al(i - 1)[q], al(i)[q], al(i + 1)[q], al(i + 2)[q], t));
-      this.kapsul(e, y, e[3], max(y[3], .001), { ...s, ...(kemikler ? { kemik: kemikler[min(i, kemikler.length - 1)] } : {}) });
+      this.kapsul(e, y, e[3], max(y[3], .001), { ...s, zn, ...(renkler ? { renk: renkler(i + (j - .5) / ara) } : {}), ...(kemikler ? { kemik: kemikler[min(i, kemikler.length - 1)] } : {}) });
       e = y;
     }
   }
@@ -81,7 +88,8 @@ export class Yontu {
   mesafe(L, x, y, z) {
     let d = 1e3;
     for (let i = 0; i < L.length; i++) {
-      const p = L[i], e = p.f(x, y, z), k = p.k;
+      const p = L[i], k = p.k; let e = p.f(x, y, z);
+      if (p.zn) while (i + 1 < L.length && L[i + 1].zn === p.zn) { const q = L[++i].f(x, y, z); if (q < e) e = q; } // zincirin halkaları kendi aralarında şişmez
       if (p.oy) { const h = k > 0 ? max(k - abs(d + e), 0) / k : 0; d = max(d, -e) + h * h * k * .25; }
       else { const h = k > 0 ? max(k - abs(d - e), 0) / k : 0; d = min(d, e) - h * h * k * .25; }
     }

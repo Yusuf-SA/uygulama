@@ -3,7 +3,7 @@ import { bedenKur, deri, bakisKur, damp } from '../beden.js';
 export function kur({ kamera, veri, ses }) {
   const b = bedenKur(veri, deri({ puruz: .78, gozenek: 34, kabart: 1.1, parlak: 0, sizmaGuc: .25 }));
   const { k } = b, bak = bakisKur(b.gozler, kamera);
-  b.ag.position.set(0, .1, -.2);
+  b.ag.position.set(0, .08, -.1);
   let yuru = 0, hedef = 0, faz = 0, adim = -1;
   const bacak = (u, y, f) => { // kaldır, ileri at, bas
     const s = Math.sin(f), kalk = Math.max(0, Math.cos(f)) * yuru;
@@ -12,7 +12,7 @@ export function kur({ kamera, veri, ses }) {
     k[u + '3' + y].rotation.x = -kalk * .3 + s * .22 * yuru;
   };
   return {
-    nesne: b.nesne, yaricap: 1.42, durus: [.1, -.72, 0],
+    nesne: b.nesne, yaricap: 1.3, durus: [.06, -.42, 0],
     zemin: 'radial-gradient(60vmax 34vmax at 74% 34%,#ffdf9e 0,#f0b060 18%,transparent 60%),linear-gradient(#a5623d 0,#d08a4c 40%,#8a4a30 66%,#33201b)',
     zemin2: 'radial-gradient(60vmax 40vmax at 60% 40%,#ffd9a0 0,#e58d4a 22%,transparent 64%),linear-gradient(#7a3b35,#c96f3f 45%,#7c3a2a 70%,#2a1716)',
     isik: { renk: '#ffe2b4', guc: 3.4, arka: '#ffb36b', arkaGuc: 2.4 },
